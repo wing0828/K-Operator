@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>일모아 · 카톡과 문서 정리</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<dialog id="terms" aria-labelledby="termsTitle" aria-describedby="termsIntro">
+<h2 id="termsTitle">비상업적 이용 전용</h2>
+<p id="termsIntro">개인 생활과 학습, 비영리 활동에 무료로 사용할 수 있습니다. 판매, 유료 서비스 제공, 기업·소상공인의 영리 업무에는 사용할 수 없습니다.</p>
+<details id="termsDetails"><summary>이용 조건 전문 보기</summary><div tabindex="0" id="licenseText">일모아(K-Operator) 비상업적 이용허락 1.0
+
+1. 적용 범위
+이 조건은 일모아의 권리자가 이용을 허락할 수 있는 범위에서 이 배포본의 자체 코드, 실행 파일, 디자인, 설명서와 예시 자료에 적용됩니다. 외부 프로그램, 제3자 자료 및 상표에는 해당 권리자의 조건이 적용됩니다.
+
+2. 허용하는 이용
+이 조건을 지키는 경우 개인 생활, 취미, 비상업적 학습·연구와 비영리 활동을 위해 무료로 실행, 복제, 수정하고 원본과 수정본을 무상으로 공유할 수 있습니다. 이용 목적은 직접 또는 간접적인 영리나 사업상 이익을 추구하지 않아야 합니다.
+
+3. 금지하는 이용
+원본과 수정본의 상업적 이용을 허용하지 않습니다. 다음은 금지되는 예입니다.
+• 판매, 재판매, 유료 배포, 임대, 구독 서비스 제공, 유료 제품이나 서비스에 포함하는 행위
+• 기업·자영업자·프리랜서의 영리 업무에 사용하는 행위. 사내 업무, 매장 운영, 거래처 견적, 영업, 고객 응대, 납품과 대행을 포함합니다.
+• 광고·협찬 수익을 위한 콘텐츠 제작, 영업 홍보, 고객 유치 등 수익을 목적으로 이용하는 행위
+이용자에게 요금을 받지 않거나 프로그램의 명칭을 바꾸어도 상업적 목적이면 허용되지 않습니다. 가상 업무 예시는 비상업적 연습용입니다.
+
+4. 공유 조건
+공유할 때에는 이 조건 전문과 기존 권리 표시를 유지하고, 수정했다면 변경 사실을 표시하세요. 수정본에도 동일한 비상업적 이용 조건을 적용해야 합니다. 상업적 이용 금지 안내와 확인 절차를 제거하거나 우회하도록 변경한 배포본은 공유할 수 없습니다.
+
+5. 이용자 자료와 권리
+이 조건은 사용자가 입력한 자료나 사용자가 만든 결과물 자체에 대한 권리를 요구하지 않습니다. 다만 상업적 목적으로 이 프로그램을 사용해 결과물을 만드는 행위는 허용되지 않습니다. 법령상 별도 허락 없이 할 수 있는 행위와 이미 적법하게 부여된 별도 권리는 제한하지 않습니다.
+
+6. 위반
+이 조건을 위반하면 이 이용허락에 따른 권한이 종료됩니다. 위반 이용과 배포를 중단해야 합니다. 명시적으로 허락하지 않은 권리는 각 권리자에게 남습니다.</div></details>
+<button class="primary" id="acceptTerms" autofocus>이용 조건에 동의하고 비상업적으로 사용하기</button>
+<p class="hint">동의하지 않으면 창을 닫아 주세요. 열 때마다 확인하며 동의 기록을 저장하지 않습니다.</p>
+</dialog>
+<div id="workspace" inert hidden>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true"><rect width="38" height="38" rx="12" fill="#155344"/><path d="M10 12h18M10 19h10M10 26h7" stroke="#fff" stroke-width="3.3" stroke-linecap="round"/><path d="m21 24 3 3 6-8" fill="none" stroke="#dbfa7a" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/></svg>일모아 <small>K-Operator</small></div>
+<div class="actions"><span class="secure">이 기기에서만 처리</span><button class="quiet" id="clear">모두 비우기</button></div></div></header>
+<main class="wrap">
+<div class="licenseBar"><strong>비상업적 이용 전용</strong><span>가상 업무 사례는 연습용입니다.</span><button id="showTerms" class="link">이용 조건 보기</button></div>
+<div class="hero"><div><h1>카톡과 문서에서 할 일을 모아요</h1>
+<p>일정과 준비물을 원문과 대조한 뒤, 답장과 일정 파일을 만드세요.</p></div>
+<div class="tabs" aria-label="가상 예시">
+<button id="support" aria-pressed="true">지원사업</button><button id="sale" aria-pressed="false">거래처 견적</button><button id="meet" aria-pressed="false">모임 약속</button></div></div>
+<div class="layout">
+<section class="panel input">
+<div class="heading"><h2>받은 내용</h2><span class="pill" id="mode">가상 예시</span></div>
+<label class="name">업무 이름<input id="title" maxlength="65" autocomplete="off" placeholder="예) 상점 홍보 신청"></label>
+<div class="line"><label for="chat"><i class="bubble"></i>카카오톡 대화</label><button class="link" id="openChat">TXT 불러오기</button></div>
+<textarea id="chat" rows="5" spellcheck="false" autocomplete="off" placeholder="필요한 메시지만 복사해서 붙여 넣으세요."></textarea>
+<input type="file" id="chatFile" accept=".txt" hidden>
+<div class="line"><label for="doc"><i class="file"></i>문서 본문</label><button class="link" id="openDoc">HWPX · TXT 불러오기</button></div>
+<textarea id="doc" rows="5" spellcheck="false" autocomplete="off" placeholder="공고문, 견적서, 안내문 등을 붙여 넣으세요."></textarea>
+<input type="file" id="docFile" accept=".hwpx,.txt,.md" hidden>
+<div class="line"><label for="base">대화 기준일 <small>한국 시간</small></label><input type="date" id="base" min="1900-01-01" max="2199-12-31"></div>
+<p class="hint">대화에 날짜 머리말이 있으면 그 날짜를 먼저 씁니다. HWPX는 본문만 읽으며 표와 이미지는 누락될 수 있어요.</p>
+<button class="primary" id="analyze">할 일 정리하기 <span>→</span></button>
+<div id="status" role="status"></div>
+</section>
+<div>
+<section class="panel result" aria-labelledby="resultHead">
+<div class="heading"><h2 id="resultHead" tabindex="-1">검토할 내용</h2><span id="count" class="sub"></span></div>
+<div id="empty" hidden>받은 내용을 입력하고 ‘할 일 정리하기’를 누르세요.</div>
+<div id="results">
+<div id="notes"></div>
+<div id="schedule">
+<div class="line"><h3>일정 후보</h3><span class="sub">원문을 확인하고 하나를 선택하세요</span></div>
+<div id="dates"></div>
+<div class="edit"><label>날짜<input type="date" id="date" min="1900-01-01" max="2199-12-31"></label><label>시각 · KST<input type="time" id="time"></label></div>
+</div>
+<div id="amountBox"><h3>금액 표기</h3><div id="amounts"></div></div>
+<div class="line"><h3>준비물</h3><span class="sub" id="done"></span></div><div id="papers"></div>
+<div class="add"><input id="item" aria-label="준비물 입력" placeholder="필요한 항목 직접 추가" maxlength="100"><button id="add">추가</button></div>
+</div></section>
+<section class="panel output" id="out">
+<div class="heading"><h2>답장 초안</h2><select id="tone" aria-label="답장 말투"><option>업무용</option><option>편한 말투</option></select></div>
+<textarea id="reply" rows="3" aria-label="답장 내용" autocomplete="off" spellcheck="false"></textarea>
+<div class="line"><button class="link" id="refresh">초안 다시 만들기</button><button id="copy">답장 복사</button></div>
+<hr>
+<label class="verify"><input id="checked" type="checkbox">업무 이름과 날짜·시각을 원문에서 확인했습니다.</label>
+<div class="exports"><button id="summary">검토 메모 TXT 저장</button><button id="ics" disabled>일정 파일 ICS 저장</button></div>
+<p class="hint" id="calendarHint"></p><div role="status" id="feedback"></div>
+</section>
+</div></div>
+<footer>일모아 · 한국어 규칙 기반 시제품 &nbsp; / &nbsp; 카카오톡에 연결하거나 메시지를 자동 전송하지 않습니다. 복사·저장한 내용은 직접 관리하세요.</footer>
+</main>
+</div>
+<noscript>비상업적 이용 전용입니다. 이용 조건을 확인하려면 JavaScript가 필요합니다.</noscript>
+<script src="engine.js"></script><script src="files.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+*.hwpx binary
+일모아.html linguist-generated=true

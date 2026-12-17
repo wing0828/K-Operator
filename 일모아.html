@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-MmzV6Zh25q/uN1D5a0/dTm63C8Q1oulCHDmVX+/ptAs='; style-src-attr 'unsafe-inline'; script-src 'sha256-HyLpbimWcOG3PmANeOlVUmaa4D8mIMAzeHuOBsqpUeU='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>일모아 · 카톡과 문서 정리</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#192f2a;--green:#145744;--muted:#60726e;--line:#dce4df;--tint:#f1f6f2}
+body{margin:0;color:var(--ink);background:#f4f6f2;font:15px/1.6 "Pretendard","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.025em}
+.wrap{width:min(1140px,92%);margin:auto}header{background:white;border-bottom:1px solid var(--line)}
+.bar,.hero,.heading,.line,.actions,.brand,.tabs,.add,.exports,.edit,.verify,.check,.row{display:flex;align-items:center;gap:10px}
+.bar,.hero,.heading,.line,.check{justify-content:space-between}
+.bar{height:76px}.brand{font-size:22px;font-weight:850;letter-spacing:-.06em}.brand small{font:600 13px system-ui;color:var(--muted);letter-spacing:.01em}
+.secure,.pill,.sub,.hint,footer,small{font-size:13px;color:var(--muted);font-weight:500}
+.secure:before{content:"";display:inline-block;width:7px;height:7px;background:#258357;border-radius:50%;margin-right:7px}
+.hero{margin:36px 0 24px;flex-wrap:wrap;gap:18px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,32px);line-height:1.4;letter-spacing:-.065em}
+.hero p{margin-top:6px;color:var(--muted)}h2{font-size:20px;letter-spacing:-.05em}h3,label{font-size:15px;font-weight:700}
+h2:focus{outline:none}button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit;background:white;border:1px solid #ccd9d1;border-radius:10px;padding:9px 12px;min-width:0}
+button,select{cursor:pointer;font-size:14px;font-weight:650}
+button:hover:not(:disabled){background:var(--tint);border-color:var(--green)}button:disabled{cursor:not-allowed;color:#72807d;background:#edf1ee}
+:focus-visible{outline:3px solid #178772;outline-offset:3px}
+.tabs{background:#e6ece6;border-radius:13px;padding:4px;gap:2px}.tabs button{border:none;background:none;color:#49625c;padding:8px 15px}.tabs button[aria-pressed=true]{background:white;color:var(--green);box-shadow:0 2px 5px #1b3d2515}
+.layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr);gap:22px;align-items:start}
+.panel{padding:25px 27px;background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 3px 8px #253e2604}
+.heading{margin-bottom:19px}.pill{background:#eaf2e9;color:var(--green);padding:4px 10px;border-radius:7px}
+.name,.name input,textarea{display:block;width:100%}.name input,.edit input{margin-top:6px;font-weight:500}
+.line{margin:18px 0 8px;flex-wrap:wrap}.link{background:transparent;border:0;color:#146653;padding:3px;font-size:13px}
+textarea{padding:13px 14px;background:#fafbf9;resize:vertical;line-height:1.75;font-size:14px;min-height:94px}
+input,select{max-width:100%}input[type=date],input[type=time]{font-family:system-ui,sans-serif;font-size:14px}
+.bubble,.file{display:inline-block;position:relative;background:#ffe24d;width:17px;height:14px;border-radius:7px;margin-right:8px;vertical-align:-1px}
+.bubble:after{content:"";position:absolute;border:3px solid transparent;border-left-color:#ffe24d;left:4px;bottom:-3px}.file{height:17px;width:14px;background:#bddbc9;border-radius:2px;vertical-align:-3px;border-top:4px solid #47876b}
+.hint{line-height:1.6;margin:9px 0}
+.primary,#ics:enabled{background:var(--green);color:white;border:1px solid var(--green)}.primary{margin-top:12px;width:100%;font-size:16px;padding:13px}.primary span{margin-left:8px}
+.primary:hover:not(:disabled),#ics:enabled:hover{background:#103c31}
+.notice{padding:12px 15px;border-radius:12px;color:#814810;background:#fff4d9;font-size:14px;margin-bottom:7px}
+.candidate{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid var(--line);border-radius:13px;cursor:pointer;margin:8px 0;line-height:1.6}
+.candidate:has(:checked){border-color:#248166;background:#f1f9f4}
+input[type=checkbox],input[type=radio]{flex:none;width:17px;height:17px;margin:3px 0;accent-color:var(--green)}
+.candidate small,.proof{display:block;font-size:13px;color:#59706a;font-weight:450;white-space:pre-wrap}
+.tag{display:inline-block;font-size:12px;padding:2px 7px;border-radius:5px;margin-right:8px;background:#dff1e7;color:#1b5946}
+.tag.chat{background:#fff2b7;color:#664900}
+.caution{color:#835019;font-size:12px;font-weight:500;margin-left:6px}
+.edit label{flex:1;font-size:13px;color:var(--muted);min-width:0}.edit input{display:block;width:100%;color:var(--ink)}
+#amountBox{margin-top:19px}.money,.check{padding:8px 0;border-bottom:1px solid #edf1ef}
+.row{font-weight:500;align-items:flex-start;cursor:pointer}.row:has(:checked) span{text-decoration:line-through;color:var(--muted)}
+.remove{border:none;padding:2px 8px;color:var(--muted);font-size:17px}
+.add{margin-top:10px}.add input{flex:1;font-size:14px}.output{margin-top:18px}.output .line{margin-top:8px}
+hr{border:none;border-top:1px solid var(--line);margin:18px 0}.verify{font-weight:500;font-size:14px;align-items:flex-start;cursor:pointer}
+.exports{margin-top:14px}.exports button{flex:1;padding:11px 6px}
+[role=status]:not(:empty){margin-top:12px;font-size:14px;color:var(--green)}
+[role=status].error{color:#a43016}footer{text-align:center;padding:30px 0 40px}
+[hidden]{display:none!important}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.wrap{width:min(620px,93%)}.hero{margin:24px 0 18px}.bar{height:68px}.brand small{display:none}.panel{padding:20px}.brand{font-size:20px}.tabs{width:100%}.tabs button{flex:auto;padding:8px 5px}.secure{font-size:12px}.quiet{padding:7px;font-size:13px}}
+@media(max-width:450px){.bar .actions{gap:6px}.panel{padding:16px}.secure{font-size:11px}.brand{gap:6px}.brand svg{width:31px}.edit{flex-wrap:wrap}.edit label{flex-basis:120px}.exports{flex-wrap:wrap}.exports button{flex-basis:128px}.line{gap:5px}.candidate{padding:10px}.caution{display:block;margin:2px 0}.sub{font-size:12px}.hero p{font-size:14px}body{font-size:14px}}
+@media(max-width:340px){.secure{display:none}}
+#terms{width:min(92vw,510px);max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);color:var(--ink);box-shadow:0 12px 60px #123a2929}
+#terms::backdrop{background:#e6efe9}
+#terms h2{font-size:23px;margin-bottom:10px}
+#terms details{margin:18px 0 5px}
+#terms summary{color:var(--green);cursor:pointer;font-weight:700}
+#licenseText{margin:8px 0;background:var(--tint);padding:14px;white-space:pre-wrap;font-size:14px;overflow:auto;max-height:36vh;border-radius:10px}
+.licenseBar{margin:16px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--green)}
+.licenseBar button{margin-left:auto;text-decoration:underline;text-underline-offset:3px}
+.licenseBar+.hero{margin-top:18px}
+@media(max-width:600px){.licenseBar span{display:none}}
+.evidence{position:relative}.evidence .candidate{padding-right:98px}.evidence .source{position:absolute;right:10px;top:12px}.source{white-space:nowrap;text-decoration:underline;text-underline-offset:3px;font-size:12px}.check .row{flex:1;min-width:0}.money .source{margin-left:12px}
+@media(max-width:630px){.evidence .candidate{padding:12px 10px 38px}.evidence .source{top:auto;bottom:5px;left:35px;right:auto}.check{gap:5px}}
+</style>
+</head>
+<body>
+<dialog id="terms" aria-labelledby="termsTitle" aria-describedby="termsIntro">
+<h2 id="termsTitle">비상업적 이용 전용</h2>
+<p id="termsIntro">개인 생활과 학습, 비영리 활동에 무료로 사용할 수 있습니다. 판매, 유료 서비스 제공, 기업·소상공인의 영리 업무에는 사용할 수 없습니다.</p>
+<details id="termsDetails"><summary>이용 조건 전문 보기</summary><div tabindex="0" id="licenseText">일모아(K-Operator) 비상업적 이용허락 1.0
+
+1. 적용 범위
+이 조건은 일모아의 권리자가 이용을 허락할 수 있는 범위에서 이 배포본의 자체 코드, 실행 파일, 디자인, 설명서와 예시 자료에 적용됩니다. 외부 프로그램, 제3자 자료 및 상표에는 해당 권리자의 조건이 적용됩니다.
+
+2. 허용하는 이용
+이 조건을 지키는 경우 개인 생활, 취미, 비상업적 학습·연구와 비영리 활동을 위해 무료로 실행, 복제, 수정하고 원본과 수정본을 무상으로 공유할 수 있습니다. 이용 목적은 직접 또는 간접적인 영리나 사업상 이익을 추구하지 않아야 합니다.
+
+3. 금지하는 이용
+원본과 수정본의 상업적 이용을 허용하지 않습니다. 다음은 금지되는 예입니다.
+• 판매, 재판매, 유료 배포, 임대, 구독 서비스 제공, 유료 제품이나 서비스에 포함하는 행위
+• 기업·자영업자·프리랜서의 영리 업무에 사용하는 행위. 사내 업무, 매장 운영, 거래처 견적, 영업, 고객 응대, 납품과 대행을 포함합니다.
+• 광고·협찬 수익을 위한 콘텐츠 제작, 영업 홍보, 고객 유치 등 수익을 목적으로 이용하는 행위
+이용자에게 요금을 받지 않거나 프로그램의 명칭을 바꾸어도 상업적 목적이면 허용되지 않습니다. 가상 업무 예시는 비상업적 연습용입니다.
+
+4. 공유 조건
+공유할 때에는 이 조건 전문과 기존 권리 표시를 유지하고, 수정했다면 변경 사실을 표시하세요. 수정본에도 동일한 비상업적 이용 조건을 적용해야 합니다. 상업적 이용 금지 안내와 확인 절차를 제거하거나 우회하도록 변경한 배포본은 공유할 수 없습니다.
+
+5. 이용자 자료와 권리
+이 조건은 사용자가 입력한 자료나 사용자가 만든 결과물 자체에 대한 권리를 요구하지 않습니다. 다만 상업적 목적으로 이 프로그램을 사용해 결과물을 만드는 행위는 허용되지 않습니다. 법령상 별도 허락 없이 할 수 있는 행위와 이미 적법하게 부여된 별도 권리는 제한하지 않습니다.
+
+6. 위반
+이 조건을 위반하면 이 이용허락에 따른 권한이 종료됩니다. 위반 이용과 배포를 중단해야 합니다. 명시적으로 허락하지 않은 권리는 각 권리자에게 남습니다.</div></details>
+<button class="primary" id="acceptTerms" autofocus>이용 조건에 동의하고 비상업적으로 사용하기</button>
+<p class="hint">동의하지 않으면 창을 닫아 주세요. 열 때마다 확인하며 동의 기록을 저장하지 않습니다.</p>
+</dialog>
+<div id="workspace" inert hidden>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true"><rect width="38" height="38" rx="12" fill="#155344"/><path d="M10 12h18M10 19h10M10 26h7" stroke="#fff" stroke-width="3.3" stroke-linecap="round"/><path d="m21 24 3 3 6-8" fill="none" stroke="#dbfa7a" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/></svg>일모아 <small>K-Operator</small></div>
+<div class="actions"><span class="secure">이 기기에서만 처리</span><button class="quiet" id="clear">모두 비우기</button></div></div></header>
+<main class="wrap">
+<div class="licenseBar"><strong>비상업적 이용 전용</strong><span>가상 업무 사례는 연습용입니다.</span><button id="showTerms" class="link">이용 조건 보기</button></div>
+<div class="hero"><div><h1>카톡과 문서에서 할 일을 모아요</h1>
+<p>일정과 준비물을 원문과 대조한 뒤, 답장과 일정 파일을 만드세요.</p></div>
+<div class="tabs" aria-label="가상 예시">
+<button id="support" aria-pressed="true">지원사업</button><button id="sale" aria-pressed="false">거래처 견적</button><button id="meet" aria-pressed="false">모임 약속</button></div></div>
+<div class="layout">
+<section class="panel input">
+<div class="heading"><h2>받은 내용</h2><span class="pill" id="mode">가상 예시</span></div>
+<label class="name">업무 이름<input id="title" maxlength="65" autocomplete="off" placeholder="예) 상점 홍보 신청"></label>
+<div class="line"><label for="chat"><i class="bubble"></i>카카오톡 대화</label><button class="link" id="openChat">TXT 불러오기</button></div>
+<textarea id="chat" rows="5" spellcheck="false" autocomplete="off" placeholder="필요한 메시지만 복사해서 붙여 넣으세요."></textarea>
+<input type="file" id="chatFile" accept=".txt" hidden>
+<div class="line"><label for="doc"><i class="file"></i>문서 본문</label><button class="link" id="openDoc">HWPX · TXT 불러오기</button></div>
+<textarea id="doc" rows="5" spellcheck="false" autocomplete="off" placeholder="공고문, 견적서, 안내문 등을 붙여 넣으세요."></textarea>
+<input type="file" id="docFile" accept=".hwpx,.txt,.md" hidden>
+<div class="line"><label for="base">대화 기준일 <small>한국 시간</small></label><input type="date" id="base" min="1900-01-01" max="2199-12-31"></div>
+<p class="hint">대화에 날짜 머리말이 있으면 그 날짜를 먼저 씁니다. HWPX는 본문만 읽으며 표와 이미지는 누락될 수 있어요.</p>
+<button class="primary" id="analyze">할 일 정리하기 <span>→</span></button>
+<div id="status" role="status"></div>
+</section>
+<div>
+<section class="panel result" aria-labelledby="resultHead">
+<div class="heading"><h2 id="resultHead" tabindex="-1">검토할 내용</h2><span id="count" class="sub"></span></div>
+<div id="empty" hidden>받은 내용을 입력하고 ‘할 일 정리하기’를 누르세요.</div>
+<div id="results">
+<div id="notes"></div>
+<div id="schedule">
+<div class="line"><h3>일정 후보</h3><span class="sub">원문을 확인하고 하나를 선택하세요</span></div>
+<div id="dates"></div>
+<div class="edit"><label>날짜<input type="date" id="date" min="1900-01-01" max="2199-12-31"></label><label>시각 · KST<input type="time" id="time"></label></div>
+</div>
+<div id="amountBox"><h3>금액 표기</h3><div id="amounts"></div></div>
+<div class="line"><h3>준비물</h3><span class="sub" id="done"></span></div><div id="papers"></div>
+<div class="add"><input id="item" aria-label="준비물 입력" placeholder="필요한 항목 직접 추가" maxlength="100"><button id="add">추가</button></div>
+</div></section>
+<section class="panel output" id="out">
+<div class="heading"><h2>답장 초안</h2><select id="tone" aria-label="답장 말투"><option>업무용</option><option>편한 말투</option></select></div>
+<textarea id="reply" rows="3" aria-label="답장 내용" autocomplete="off" spellcheck="false"></textarea>
+<div class="line"><button class="link" id="refresh">초안 다시 만들기</button><button id="copy">답장 복사</button></div>
+<hr>
+<label class="verify"><input id="checked" type="checkbox">업무 이름과 날짜·시각을 원문에서 확인했습니다.</label>
+<div class="exports"><button id="summary">검토 메모 TXT 저장</button><button id="ics" disabled>일정 파일 ICS 저장</button></div>
+<p class="hint" id="calendarHint"></p><div role="status" id="feedback"></div>
+</section>
+</div></div>
+<footer>일모아 · 한국어 규칙 기반 시제품 &nbsp; / &nbsp; 카카오톡에 연결하거나 메시지를 자동 전송하지 않습니다. 복사·저장한 내용은 직접 관리하세요.</footer>
+</main>
+</div>
+<noscript>비상업적 이용 전용입니다. 이용 조건을 확인하려면 JavaScript가 필요합니다.</noscript>
+<script>'use strict';
+// 한국 시각을 달력상의 날짜로만 계산한다. 원문과 파생된 후보는 분리한다.
+const KoreanWork = (() => {
+  const dayNames = '일월화수목금토';
+  const pad = n => String(n).padStart(2,'0');
+  const ymd = d => d.toISOString().slice(0,10);
+  const today = () => ymd(new Date(Date.now()+9*3600000));
+  function validDate(y,m,d) {
+    if(y<1900 || y>2199 || m<1 || m>12 || d<1 || d>31) return null;
+    const date=new Date(Date.UTC(y,m-1,d));
+    return date.getUTCMonth()===m-1 ? ymd(date) : null;
+  }
+  function plus(date,n) {return ymd(new Date(Date.parse(date+'T00:00Z')+n*86400000))}
+  function weekday(date){return new Date(date+'T00:00Z').getUTCDay()}
+  function label(date){return date ? date.replace(/-/g,'. ')+' ('+dayNames[weekday(date)]+')' : '날짜 미정'}
+  const datePattern=/(?:(\d{4})\s*(?:년|[./-])\s*)?(\d{1,2})\s*(?:월|[./-])\s*(\d{1,2})(?:\s*일|\.)?(?!\d)|(?:오늘|내일모레|내일|모레|금일|명일)|(?:(?:다음|이번)\s*주\s*)?[월화수목금토일]요일/g;
+  function getDate(m,base) {
+    const t=m[0].replace(/\s/g,'');
+    if(m[2])return validDate(Number(m[1]||base.slice(0,4)),+m[2],+m[3]);
+    if(/오늘|금일|내일|명일|모레/.test(t)) return plus(base,/모레/.test(t)?2:/내일|명일/.test(t)?1:0);
+    const goal=dayNames.indexOf(t.at(-3)), current=weekday(base);
+    return plus(base,t.includes('주')?(goal+6)%7-(current+6)%7+(t.startsWith('다음')?7:0):(goal-current+7)%7);
+  }
+  function getTime(s) {
+    if(/정오/.test(s))return '12:00';
+    const m=s.match(/(오전|오후|아침|저녁|밤|낮)?\s*(\d{1,2})\s*(?:시\s*(?:(\d{1,2})\s*분|(반))?|:\s*(\d{2}))/);
+    if(!m)return '';
+    let h=+m[2],min=Number(m[3]||m[5]||(m[4]?30:0));
+    if(min>59||h>23||(m[1]&&(h<1||h>12))||(!m[1]&&!m[5]&&h>=1&&h<=12)||(m[1]==='밤'&&h===12))return '';
+    if(m[1])h=h%12+(/오후|저녁|밤|낮/.test(m[1])?12:0);
+    return pad(h)+':'+pad(min);
+  }
+  function mask(s) {
+    return s.replace(/\d{6}[- ]?[1-8]\d{6}/g,'[식별번호]').replace(/01[016789][- .]?\d{3,4}[- .]?\d{4}/g,'[연락처]').replace(/[\w.+-]+@[\w.-]+\.\w+/g,'[이메일]');
+  }
+  function analyze(chat,doc,reference=today()){
+    const dates=[],papers=[],amounts=[],notes=new Set();
+    if(!/^\d{4}-\d\d-\d\d$/.test(reference)||!validDate(...reference.split('-').map(Number)))throw Error('기준일을 확인해 주세요.');
+    if(chat.length+doc.length>120000)throw Error('대화와 문서를 합쳐 12만 자 이내로 줄여 주세요.');
+    for(const [source,raw] of [['카톡',chat],['문서',doc]]){
+      let base=reference;
+      for (const [i,original] of raw.normalize('NFC').split(/\r\n?|\n/).entries()){
+        if(original.length>3000)throw Error('한 줄이 3,000자를 넘습니다. 필요한 문단만 넣어 주세요.');
+        let line=original.trim();
+        if(!line)continue;
+        if(source==='카톡'){
+          const head=line.match(/^(?:-+\s*)?(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일(?:\s*[일월화수목금토]요일)?(?:\s*-+|\s*(?:오전|오후)?\s*\d{1,2}:\d{2},\s*[^:]{1,80}\s*:\s*|$)/);
+          if(head){base=validDate(+head[1],+head[2],+head[3])||reference;line=line.slice(head[0].length).trim()}
+          line=line.replace(/^\[[^\]]{1,80}\]\s*\[(?:오전|오후)?\s*\d{1,2}:\d{2}\]\s*/,'');
+          if(!line||/카카오톡 대화|^저장한 날짜/.test(line))continue;
+        }
+        const proof={source,row:i+1,quote:mask(line).slice(0,240)};
+        const matches=Array.from(line.matchAll(datePattern)).filter((match,j,all)=>{
+          const prev=all[j-1];
+          return !(prev&&(prev[2]||/오늘|내일|모레|금일|명일/.test(prev[0]))&&/^[월화수목금토일]요일$/.test(match[0])&&/^\s*\(?\s*$/.test(line.slice(prev.index+prev[0].length,match.index)));
+        });
+        for(const [j,m] of matches.entries()){
+          const before=line.slice(0,m.index),after=line.slice(m.index+m[0].length,matches[j+1]?.index);
+          if(/[\d.-]$/.test(before)||/^\s*(?:원|만\s*원|억|%|-\d{3,})/.test(after))continue;
+          const date=getDate(m,base);
+          if(!date){notes.add('유효하지 않은 날짜가 있습니다. 원문을 확인하세요.');continue}
+          const named=after.match(/^\s*\(?([일월화수목금토])(?:요일|\))/);
+          const problems=[];
+          if(named && dayNames[weekday(date)]!==named[1])problems.push('요일 불일치');
+          if(m[2]&&!m[1])problems.push('연도 추정');
+          if(!m[2])problems.push('기준일 '+base);
+          if(/취소|철회|아니라|변경|연기|정정/.test(line))problems.push('변경 여부 확인');
+          const time=getTime(after);
+          if(!time)problems.push('시각 확인');
+          dates.push({...proof,date,time,problems});
+        }
+        const required=line.match(/(?:제출\s*서류|구비\s*서류|필수\s*서류|준비물|필요\s*서류)\s*[:：|]\s*(.+)/);
+        if(required)for(const item of required[1].split(/[,，·|;/]/)){
+          const name=mask(item.trim()).slice(0,100);
+          if(name && !papers.some(p=>p.name===name))papers.push({...proof,name});
+        }
+        for(const a of line.matchAll(/(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d{1,12})(?:\.(\d{1,4}))?\s*(만|천|억)?\s*원/g)){
+          if(/(?:억|천|만|마이너스|[-−])\s*$/.test(line.slice(0,a.index))){notes.add('복합 금액·음수는 원문에서 확인하세요.');continue}
+          const value=Number(a[1].replace(/,/g,'')+'.'+(a[2]||0))*({만:10000,천:1000,억:100000000}[a[3]]||1);
+          const vat=line.match(/(?:부가가치세|부가세|VAT)\s*(?:는|가|를|:|：)?\s*(별도|미포함|불포함|포함)/i);
+          if(Number.isSafeInteger(Math.round(value)))amounts.push({...proof,value:Math.round(value),vat:vat?(vat[1]==='포함'?'부가세 포함 표기':'부가세 별도 표기'):'부가세 확인'});
+        }
+        if(mask(line)!==line)notes.add('일부 연락처·식별번호를 가렸습니다. 원문과 내보낼 내용을 직접 확인하세요.');
+        if(/영업일|공휴일|익일|주말|자정|말일|선착순|예산 소진/.test(line))notes.add('영업일·자정·예외 조건은 자동 계산하지 않습니다.');
+        if(dates.length>100||papers.length>100||amounts.length>100)throw Error('후보가 너무 많습니다. 한 업무에 해당하는 부분만 선택하세요.');
+      }
+    }
+    const distinct=new Set(dates.map(d=>d.date+' '+d.time)).size;
+    if(distinct>1)notes.add('서로 다른 일정이 있습니다. 내부 준비일과 최종 마감이 다를 수 있습니다.');
+    return {dates,papers,amounts,notes:[...notes],distinct};
+  }
+  return {analyze,today,label,mask,validDate};
+})();
+if(typeof module!=='undefined')module.exports=KoreanWork;
+
+;
+'use strict';
+// HWPX에서 문단 텍스트만 읽는다. 스크립트와 외부 관계, 첨부 개체는 열지 않는다.
+async function readLocal(file,kind) {
+  if(!file || !file.size || file.size>8*1024*1024)throw Error('비어 있지 않은 8MB 이하 파일을 선택하세요.');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  if(kind==='doc'&&/\.hwpx$/i.test(file.name))return readHwpx(bytes);
+  if(!/\.(txt|md)$/i.test(file.name))throw Error('TXT 또는 HWPX 문서를 선택하세요. 구형 HWP는 한글에서 HWPX로 다시 저장하세요.');
+  let result;
+  try {result=new TextDecoder(bytes[0]===255&&bytes[1]===254?'utf-16le':'utf-8',{fatal:true}).decode(bytes)}
+  catch {result=new TextDecoder('euc-kr',{fatal:true}).decode(bytes)}
+  if(result.includes('\0')||!result.trim())throw Error('텍스트를 읽지 못했습니다.');
+  return result;
+}
+async function readHwpx(bytes){
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true);
+  const fail=()=>{throw Error('지원하지 않는 HWPX 구조입니다. 본문을 복사해 붙여 넣어 주세요.')};
+  let end=bytes.length-22;
+  while(end>=0&&end>=bytes.length-65557&&u32(end)!==0x06054b50)end--;
+  if(end<0||u32(end)!==0x06054b50||u16(end+10)>1200)fail();
+  let p=u32(end+16),total=0;
+  const parts=[];
+  for(let i=0;i<u16(end+10);i++){
+    if(p+46>end||u32(p)!==0x02014b50)fail();
+    const len=u16(p+28);
+    const path=new TextDecoder().decode(bytes.slice(p+46,p+46+len));
+    const m=path.match(/^Contents\/section(\d+)\.xml$/);
+    if(m){
+      const method=u16(p+10),size=u32(p+24),compressed=u32(p+20),offset=u32(p+42);
+      total+=size;
+      if(total>10*1024*1024||parts.length>=64||(u16(p+8)&1)||![0,8].includes(method)||u32(offset)!==0x04034b50)fail();
+      const start=offset+30+u16(offset+26)+u16(offset+28);
+      if(start+compressed>u32(end+16))fail();
+      parts.push({n:Number(m[1]),start,compressed,size,method,crc:u32(p+16)});
+    }
+    p+=46+len+u16(p+30)+u16(p+32);
+  }
+  if(!parts.length)fail();
+  const lines=[];
+  let count=0;
+  for(const [i,part] of parts.sort((a,b)=>a.n-b.n).entries()){
+    if(part.n!==i)fail();
+    let data=bytes.subarray(part.start,part.start+part.compressed);
+    if(part.method===8){
+      const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      data=new Uint8Array(part.size);
+      let pos=0;
+      for await(const chunk of stream){
+        if(pos+chunk.length>part.size)fail();
+        data.set(chunk,pos);pos+=chunk.length;
+      }
+      if(pos!==part.size)fail();
+    }
+    if(data.length!==part.size)fail();
+    let check=-1;
+    for(const b of data){check^=b;for(let bit=0;bit<8;bit++)check=(check>>>1)^((check&1)?0xedb88320:0)}
+    if((~check>>>0)!==part.crc)fail();
+    const xml=new TextDecoder('utf-8',{fatal:true}).decode(data);
+    if(/<!DOCTYPE|<!ENTITY|[\0]/i.test(xml))fail();
+    const tree=new DOMParser().parseFromString(xml,'application/xml');
+    if(tree.querySelector('parsererror'))fail();
+    const paragraphs=new Map();
+    for(const t of tree.getElementsByTagNameNS('*','t')){
+      let parent=t.parentElement;
+      while(parent&&parent.localName!=='p')parent=parent.parentElement;
+      if(!parent)continue;
+      count+=t.textContent.length;
+      if(count>120000)throw Error('문서가 깁니다. 필요한 문단만 복사해 주세요.');
+      let row=parent,cell=parent;
+      while(row&&row.localName!=='tr')row=row.parentElement;
+      while(cell&&cell.localName!=='tc')cell=cell.parentElement;
+      const block=row||parent;
+      if(!paragraphs.has(block))paragraphs.set(block,new Map());
+      const cells=paragraphs.get(block),key=cell||parent;
+      if(!cells.has(key))cells.set(key,new Map());
+      const paras=cells.get(key);
+      paras.set(parent,(paras.get(parent)||'')+t.textContent);
+    }
+    for(const cells of paragraphs.values()){
+      const value=[...cells.values()].map(paras=>[...paras.values()].map(s=>s.trim()).filter(Boolean).join(' ')).join(' | ');
+      if(value.trim())lines.push(value.trim());
+    }
+  }
+  if(!lines.length)fail();
+  return lines.join('\n');
+}
+
+;
+'use strict';
+const $=id=>document.getElementById(id);
+const {today,label,analyze,mask}=KoreanWork;
+const samples={
+ support:['동네상점 홍보 지원사업','--------------- 2026년 12월 17일 목요일 ---------------\n[매니저] [오전 9:12] 내일 오후 3시까지 서류 모아 주세요.\n[매니저] [오전 9:13] 접수 마감은 공고문을 확인해 주세요.','동네상점 홍보 지원사업 공고 (가상 예시)\n접수 마감: 2026. 12. 18.(금) 18:00\n제출서류: 신청서 1부, 사업자등록증 사본, 견적서 1부','업무용'],
+ sale:['매장 간판 견적 회신','[거래처] [오전 10:20] 다음 주 월요일 오전 11시까지 견적서 부탁드립니다.\n[거래처] [오전 10:22] 55만 원으로 들었는데 맞나요?','견적 금액 500,000원 (부가세 별도)\n필요서류: 최종 견적서, 시안','업무용'],
+ meet:['독서 모임','[친구] [오후 5:10] 이번 주 토요일 저녁 7시 반에 성수역에서 볼까?\n[친구] [오후 5:11] 준비물: 읽은 책, 필기구','','편한 말투']
+};
+let data=null, selected=null, dirty=false, generation=0, manualReply=false;
+function el(tag,text,cls){
+  const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;
+}
+function status(t='',error=false,id='status'){$(id).textContent=t;$(id).classList.toggle('error',error)}
+function invalidate(){
+  generation++;data=null;selected=null;manualReply=false;
+  for(const id of ['reply','item','date','time'])$(id).value='';
+  for(const id of ['notes','dates','papers','amounts','count','done','calendarHint'])$(id).replaceChildren();
+  $('checked').checked=false;$('ics').disabled=true;$('results').hidden=$('out').hidden=true;$('empty').hidden=false;
+  status();status('',false,'feedback');
+}
+function mode(key){
+  for(const id of Object.keys(samples))$(id).setAttribute('aria-pressed',String(id===key));
+  $('mode').textContent=key?'가상 예시':'직접 입력';
+}
+function loadSample(key){
+  if(dirty&&!confirm('현재 작업을 비우고 가상 예시를 열까요?'))return;
+  mode(key);dirty=false;
+  const [title,chat,doc,tone]=samples[key];
+  $('title').value=title;$('chat').value=chat;$('doc').value=doc;$('tone').value=tone;$('base').value='2026-12-17';
+  run(false);
+}
+for(const key of Object.keys(samples))$(key).onclick=()=>loadSample(key);
+$('clear').onclick=()=>{
+  if(dirty&&!confirm('입력과 결과를 모두 비울까요? 저장한 파일과 클립보드는 남습니다.'))return;
+  invalidate();mode(null);dirty=false;
+  for(const id of ['title','chat','doc','chatFile','docFile'])$(id).value='';
+  $('base').value=today();$('tone').value='업무용';$('title').focus();status('비웠습니다. 새 대화나 문서를 넣어 주세요.');
+};
+function changed(kind){
+  const sample=document.querySelector('.tabs [aria-pressed=true]');
+  if(sample&&(kind==='chat'||kind==='doc')){
+    const original=samples[sample.id];
+    const other=kind==='chat'?'doc':'chat';
+    $(other).value='';
+    if($('title').value===original[0])$('title').value='';
+    if($('base').value==='2026-12-17')$('base').value=today();
+    $('tone').value='업무용';
+  }
+  dirty=true;if(kind!=='base')mode(null);invalidate();
+  status(sample&&kind!=='base'?'다른 칸의 예시를 비웠습니다. 기준일을 확인하고 다시 정리하세요.':'입력이 바뀌었습니다. 다시 정리해 주세요.');
+}
+for(const id of ['chat','doc','base'])$(id).oninput=()=>changed(id);
+$('title').oninput=()=>{dirty=true;$('checked').checked=false;review()};
+for(const kind of ['chat','doc']){
+  const field=$(kind+'File');
+  $('open'+(kind==='chat'?'Chat':'Doc')).onclick=()=>field.click();
+  field.onchange=async()=>{
+    const file=field.files[0];field.value='';if(!file)return;
+    if(dirty&&$(kind).value.trim()&&!confirm('이 칸의 내용을 선택한 파일로 바꿀까요?'))return;
+    const token=++generation;
+    status('기기에서 파일을 읽고 있습니다.');
+    try{
+      const text=await readLocal(file,kind);
+      if(token!==generation)return;
+      if(text.length>120000)throw Error('파일이 깁니다. 필요한 내용만 복사해 주세요.');
+      $(kind).value=text;changed(kind);status('파일을 읽었습니다. 본문과 기준일을 확인하고 다시 정리하세요.');
+    }catch(err){
+      if(token===generation)status('파일을 읽지 못해 기존 입력을 유지했습니다. '+err.message,true);
+    }
+  };
+}
+function sourceButton(proof){
+  const btn=el('button',proof.source+' '+proof.row+'행 보기','link source');
+  btn.type='button';
+  btn.onclick=()=>{
+    const box=$(proof.source==='카톡'?'chat':'doc');
+    const rows=box.value.split('\n');
+    const start=rows.slice(0,proof.row-1).reduce((n,s)=>n+s.length+1,0);
+    box.focus({preventScroll:true});
+    box.setSelectionRange(start,start+rows[proof.row-1].length);
+    box.scrollIntoView({block:'center'});
+    const mirror=box.cloneNode(false);
+    mirror.removeAttribute('id');
+    mirror.setAttribute('aria-hidden','true');
+    Object.assign(mirror.style,{position:'fixed',top:'0',left:'0',visibility:'hidden',width:box.offsetWidth+'px',height:'0px',minHeight:'0px',overflowY:'scroll'});
+    mirror.value=box.value.slice(0,start);
+    document.body.append(mirror);
+    box.scrollTop=Math.max(0,mirror.scrollHeight-box.clientHeight/2-25);
+    mirror.remove();
+    status(proof.source+' '+proof.row+'행을 선택했습니다. 선택 영역은 원문이므로 개인정보를 확인하세요.');
+  };
+  return btn;
+}
+function run(focus=true){
+  if(data&&dirty&&focus&&!confirm('다시 정리하면 직접 수정한 결과가 초기화됩니다. 진행할까요?'))return;
+  invalidate();
+  try{
+    if(!($('chat').value+$('doc').value).trim())throw Error('대화나 문서를 입력해 주세요.');
+    data=analyze($('chat').value,$('doc').value,$('base').value);
+    $('results').hidden=$('out').hidden=false;$('empty').hidden=true;
+    for(const text of data.notes)$('notes').append(el('p',text,'notice'));
+    data.dates.forEach((d,i)=>{
+      const card=el('label',undefined,'candidate'), radio=el('input'),text=el('span');
+      radio.type='radio';radio.name='candidate';radio.value=i;
+      radio.onchange=()=>{
+        selected=d;dirty=true;
+        $('date').value=d.date;$('time').value=d.time;
+        $('checked').checked=false;review();
+      };
+      text.append(el('span',d.source+' '+d.row+'행','tag'+(d.source==='카톡'?' chat':'')),el('strong',label(d.date)+' '+(d.time||'시각 미정')));
+      if(d.problems.length)text.append(el('span',d.problems.join(' · '),'caution'));
+      text.append(el('small',d.quote));
+      const group=el('div',undefined,'evidence');
+      card.append(radio,text);group.append(card,sourceButton(d));$('dates').append(group);
+    });
+    if(!data.dates.length)$('dates').append(el('p','인식된 날짜가 없습니다. 필요한 경우 아래에 직접 입력하세요.','hint'));
+    $('amountBox').hidden=!data.amounts.length;
+    for(const a of data.amounts){
+      const item=el('div',undefined,'money');
+      item.append(el('strong',a.value.toLocaleString('ko-KR')+'원'),el('span',a.vat,'caution'),sourceButton(a),el('small',a.quote,'proof'));$('amounts').append(item);
+    }
+    drawPapers();review();
+    if(focus){status('후보를 정리했습니다. 빠진 내용과 다른 시각을 원문에서 확인하세요.');$('resultHead').focus({preventScroll:true});if(innerWidth<=850)$('resultHead').scrollIntoView({block:'start'})}
+  }catch(e){status(e.message,true)}
+}
+$('analyze').onclick=()=>run();
+function drawPapers(){
+  $('papers').replaceChildren();
+  data.papers.forEach((p,i)=>{
+    const box=el('div',undefined,'check'),row=el('label',undefined,'row'),check=el('input'),remove=el('button','×','remove');
+    check.type='checkbox';check.checked=!!p.done;
+    check.onchange=()=>{p.done=check.checked;dirty=true;progress()};
+    row.append(check,el('span',p.name));
+    remove.setAttribute('aria-label',p.name+' 삭제');remove.onclick=()=>{data.papers.splice(i,1);dirty=true;drawPapers()};
+    box.append(row,p.row?sourceButton(p):el('small','직접 입력'),remove);
+    $('papers').append(box);
+  });
+  progress();
+}
+function progress(){
+  $('done').textContent=data.papers.filter(p=>p.done).length+' / '+data.papers.length+' 완료';
+  $('count').textContent='일정 '+data.dates.length+' · 금액 '+data.amounts.length+' · 준비물 '+data.papers.length;
+}
+$('add').onclick=()=>{
+  const name=mask($('item').value.trim());if(!name||!data)return;
+  data.papers.push({name});dirty=true;$('item').value='';drawPapers();$('item').focus();
+};
+$('item').onkeydown=e=>{if(!e.isComposing&&e.key==='Enter')$('add').click()};
+function when(){return $('date').value ? label($('date').value)+' '+($('time').value||'시각 미정') : ''}
+function draft(){
+  if(!data)return;
+  const formal=$('tone').value==='업무용',amount=data.amounts.length>0;
+  const dates=[...new Set(data.dates.map(d=>label(d.date)+' '+(d.time||'시각 미정')))];
+  const prep=data.dates.find(d=>d.source==='카톡'&&/서류 (?:모아|준비)/.test(d.quote));
+  const close=data.dates.find(d=>d.source==='문서'&&/접수 마감/.test(d.quote));
+  const pair=prep&&close&&prep.date===close.date&&prep.time&&close.time&&prep.time<close.time&&dates.length===2;
+  const natural=t=>{const [h,m]=t.split(':').map(Number);return (h<12?'오전 ':'오후 ')+(h%12||12)+'시'+(m?' '+m+'분':'')};
+  const question=when()?when()+(formal?' 기준으로 준비하면 될까요?':'에 맞추면 될까?'):
+    pair?label(prep.date)+' '+natural(prep.time)+'까지 서류를 모으고, '+natural(close.time)+(formal?' 전에 접수하면 될까요?':' 전에 접수하면 돼?'):
+    dates.length===2?dates.join(' / ')+(formal?' 두 일정의 용도를 각각 확인 부탁드립니다.':' 두 일정이 각각 어떤 건지 알려줄래?'):
+    dates.length===1?dates[0]+(formal?' 일정이 맞을까요?':' 맞을까?'):
+    formal?'정확한 일정을 알려 주실 수 있을까요?':'일정이 어떻게 돼?';
+  $('reply').value=(formal?'안녕하세요. 보내주신 내용 확인했습니다. ':'확인했어! ')+question+(amount?(formal?' 부가세 포함 최종 금액도 확인 부탁드립니다.':' 부가세까지 얼마인지도 알려 줘.'):'');
+  manualReply=false;
+}
+function review(){
+  if(!data)return;
+  const ok=!!($('date').value&&$('time').value&&$('date').validity.valid&&$('time').validity.valid&&$('title').value.trim());
+  $('checked').disabled=!ok;
+  $('ics').disabled=!ok||!$('checked').checked;
+  $('calendarHint').textContent=(!ok?'업무 이름과 날짜·시각을 채워 주세요. ':'')+'일정에는 이름과 시작 시각만 담깁니다. 캘린더에 직접 가져오세요.';
+  if(!manualReply)draft();
+  status(manualReply?'수정한 초안을 유지했습니다. 일정과 말투를 다시 확인하세요.':'',false,'feedback');
+}
+for(const id of ['date','time'])$(id).oninput=()=>{
+  dirty=true;selected=null;document.querySelectorAll('input[name=candidate]').forEach(x=>x.checked=false);
+  $('checked').checked=false;review();
+};
+$('checked').onchange=review;
+$('tone').onchange=()=>{dirty=true;review()};
+$('refresh').onclick=()=>{if(!manualReply||confirm('직접 수정한 답장을 새 초안으로 바꿀까요?')){draft();review()}};
+$('reply').oninput=()=>{dirty=true;manualReply=true;status('',false,'feedback')};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('reply').value);status('답장을 복사했습니다. 발송 전 내용을 확인하세요.',false,'feedback')}
+  catch{$('reply').focus();$('reply').select();status('선택된 답장을 Ctrl+C로 복사하세요.',false,'feedback')}
+};
+function save(content,type,name){
+  const a=el('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
+}
+$('summary').onclick=()=>{
+  if(!data)return;
+  const lines=['일모아 검토 메모 · 원문 대조용',mask($('title').value),'기준일 '+$('base').value+' (한국 시간)',...data.notes,'',
+    ($('checked').checked?'사용자 확인':'미확정')+' · '+(when()||'일정 미선택')+(when()?(selected?' · '+selected.source+' '+selected.row+'행':' · 직접 입력'):''),
+    ...data.dates.map(d=>'• '+label(d.date)+' '+(d.time||'시각 미정')+' / '+d.source+' '+d.row+'행 '+d.problems.join(' · ')),
+    ...data.amounts.map(a=>'• '+a.value.toLocaleString('ko-KR')+'원 / '+a.vat+' / '+a.source+' '+a.row+'행'),'','준비물',
+    ...data.papers.map(p=>(p.done?'[완료] ':'[ ] ')+p.name),'','답장 초안',mask($('reply').value)];
+  save('\uFEFF'+lines.join('\r\n'),'text/plain;charset=utf-8','일모아-검토메모.txt');
+};
+function folded(s){
+  let line='',res='',size=0;const encoder=new TextEncoder();
+  for(const c of s){const len=encoder.encode(c).length;if(size+len>75){res+=line+'\r\n';line=' ';size=1}line+=c;size+=len}
+  return res+line;
+}
+$('ics').onclick=()=>{
+  if($('ics').disabled||!$('checked').checked||!data)return;
+  const compact=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const dt=new Date($('date').value+'T'+$('time').value+':00+09:00');
+  const title=mask($('title').value.trim()).replace(/[\x00-\x1f]/g,' ').replace(/[\\;,]/g,'\\$&');
+  const parts=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ilmoa//Review 0.1//KO','BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@ilmoa.local','DTSTAMP:'+compact(new Date()),'DTSTART:'+compact(dt),'SUMMARY:'+title,'END:VEVENT','END:VCALENDAR',''];
+  save(parts.map(folded).join('\r\n'),'text/calendar;charset=utf-8','일모아-일정.ics');
+};
+window.addEventListener('pagehide',()=>{invalidate();for(const id of ['title','chat','doc','chatFile','docFile'])$(id).value=''});
+const terms=$('terms');
+terms.addEventListener('cancel',event=>event.preventDefault());
+function openTerms(){
+  const initial=$('workspace').hidden;
+  $('acceptTerms').textContent=initial?'이용 조건에 동의하고 비상업적으로 사용하기':'돌아가기';
+  $('termsDetails').open=!initial;
+  terms.showModal();
+}
+$('showTerms').onclick=openTerms;
+$('acceptTerms').onclick=()=>{
+  if($('workspace').hidden){
+    if(!$('licenseText').textContent.includes('비상업적 이용허락 1.0'))return;
+    $('workspace').hidden=false;$('workspace').inert=false;
+    loadSample('support');
+  }
+  terms.close();
+};
+openTerms();
+</script></body></html>

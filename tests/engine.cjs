@@ -1,0 +1,33 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {analyze,mask}=require('../engine.js');
+const get=(s,doc='',date='2026-12-17')=>analyze(s,doc,date);
+test('발화 날짜와 저장일 분리',()=>{
+ const chat='저장한 날짜 : 2026년 12월 25일\n--- 2026년 12월 17일 목요일 ---\n[대표] [오전 8:03] 내일 오후 3시까지\n--- 2026년 12월 18일 금요일 ---\n[대표] [오전 10:00] 내일 오전 11시';
+ assert.deepEqual(get(chat,'','2028-01-04').dates.map(d=>[d.date,d.time]),[['2026-12-18','15:00'],['2026-12-19','11:00']]);
+});
+test('한글 내보내기 인라인 시각',()=>assert.equal(get('2026년 12월 20일 오전 9:13, 누리 : 모레 정오').dates[0].date,'2026-12-22'));
+test('다음주 월요일',()=>assert.equal(get('다음 주 월요일 오전 11시').dates[0].date,'2026-12-21'));
+test('달력 경계',()=>assert.equal(get('내일','','2027-12-31').dates[0].date,'2028-01-01'));
+test('윤년',()=>assert.equal(get('2028.2.29. 오전 10시').dates.length,1));
+test('잘못된 날짜',()=>assert.equal(get('2027.2.29. 18:00').dates.length,0));
+test('오전/오후 12시',()=>assert.deepEqual(get('오늘 오전 12시 내일 오후 12시').dates.map(x=>x.time),['00:00','12:00']));
+test('오후 반',()=>assert.equal(get('토요일 저녁 7시 반').dates[0].time,'19:30'));
+test('오전 오후가 미정인 표현',()=>assert.equal(get('오늘 3시').dates[0].time,''));
+test('요일 중복과 불일치',()=>{
+ const d=get('12월 18일 금요일 오후 3시').dates;assert.equal(d.length,1);assert.equal(d[0].time,'15:00');
+ assert(get('2026. 12. 18.(목) 15:00').dates[0].problems.includes('요일 불일치'));
+});
+test('발화와 문서가 다르면 보존',()=>assert.equal(get('내일 오후 3시','2026-12-18 18:00').distinct,2));
+test('원화 및 부가세',()=>assert.deepEqual(get('55만 원','500,000원 부가세 별도').amounts.map(x=>[x.value,x.vat]),[[550000,'부가세 확인'],[500000,'부가세 별도 표기']]));
+test('배송비 포함을 부가세 포함으로 간주하지 않음',()=>assert.equal(get('15,000원 배송비 포함').amounts[0].vat,'부가세 확인'));
+test('음수와 복합 금액을 부분 금액으로 표시하지 않음',()=>assert.equal(get('1억 2천만 원, -5만원').amounts.length,0));
+test('금액을 날짜로 인식하지 않음',()=>assert.equal(get('1.5만 원').dates.length,0));
+test('연락처와 이메일',()=>assert.equal(mask('010-0000-0000 a@b.co.kr'),'[연락처] [이메일]'));
+test('준비물 구분',()=>assert.equal(get('준비물: 인감, 봉투','제출 서류：인감, 사본').papers.length,3));
+test('모호한 조건',()=>assert(get('3영업일 이내 제출').notes.length));
+test('상한',()=>assert.throws(()=>get('가'.repeat(120001))));
+test('유효하지 않은 기준일',()=>assert.throws(()=>get('내일','','2026-02-30')));
+test('내일모레는 하나의 일정',()=>assert.deepEqual(get('내일모레 오후 3시').dates.map(d=>d.date),['2026-12-19']));
+test('상대 날짜 뒤의 요일은 중복 계산하지 않음',()=>assert.deepEqual(get('내일 금요일 오전 9시').dates.map(d=>d.time),['09:00']));
+test('밤 12시를 정오로 확정하지 않음',()=>assert.equal(get('오늘 밤 12시까지').dates[0].time,''));

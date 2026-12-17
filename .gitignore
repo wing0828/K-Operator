@@ -1,0 +1,18 @@
+# Keep personal documents and local notes out of the public project.
+/한국특화-제품설계.md
+*.txt
+*.ics
+*.hwp
+*.hwpx
+!/예시공고.hwpx
+!/예시견적.hwpx
+*.pdf
+*.xlsx
+*.docx
+.env*
+node_modules/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+Thumbs.db
