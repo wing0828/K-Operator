@@ -33,12 +33,18 @@ function intent(raw){
 }
 // Opendive workflows.ts adapted for transient, Korean-only sequences.
 // A workflow never launches a program or supplies coordinates or arbitrary keys.
-function requests(text,mode,provider){
+function requests(text,mode,provider,direct=false){
   const original=intent(text);
   if(original.kind!=='find'||provider!=='local')return [original];
   const chunks=original.text.replace(/(?:열고|누르고|눌러서|선택하고|클릭하고|클릭한\s*뒤|연\s*다음)\s+/gu,' 눌러줘 → ')
     .split(/\s*(?:→|->|그리고|그\s*다음에?|[;\n])\s*/u).filter(Boolean);
-  if(chunks.length<=1)return [original];
+  // Without a deliberate action verb, direct mode only points.
+  const guideOnly=r=>/어디|찾아|알려|보여|가리켜/.test(r.text)||
+    (direct&&!/(?:눌러|클릭|선택|열어)(?:\s*(?:해|줘|주세요|요|봐|줄래)){0,4}[\s.!?？。]*$/u.test(r.text));
+  if(chunks.length<=1){
+    if(direct)original.guideOnly=guideOnly(original);
+    return [original];
+  }
   if(chunks.length>5)throw Error('한 번에 다섯 단계까지만 요청하세요.');
   const list=chunks.map(intent);
   if(list.some(r=>r.kind!=='find'))throw Error('중단이나 초기화는 별도로 요청하세요.');
@@ -48,7 +54,7 @@ function requests(text,mode,provider){
     const key=clean(item.target);
     if(seen.has(key))throw Error('같은 위치를 반복하는 단계는 하나씩 확인하세요.');
     seen.add(key);
-    item.guideOnly=mode==='guide'||/어디|찾아|알려|보여|가리켜/.test(item.text);
+    item.guideOnly=mode==='guide'||guideOnly(item);
   }
   return list;
 }

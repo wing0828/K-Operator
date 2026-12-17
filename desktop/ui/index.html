@@ -24,7 +24,7 @@
 <input id="ask" type="text" maxlength="500" autocomplete="off" spellcheck="false" value="문서함 찾아줘" aria-label="컴퓨터에 할 요청" placeholder="예) 설정 버튼 어디 있어?"><button class="primary" id="run">위치 찾기 ↗</button></div>
 <div class="line settings"><div class="end"><label>대상 <select id="source"><option value="practice">연습 화면</option></select></label>
 <label>분석 <select id="provider"><option value="local">로컬 인식</option><option value="codex">Codex 안내</option><option value="ollama">Ollama 안내</option></select></label></div>
-<div class="end"><button id="live" aria-pressed="false" title="로컬 안내만 최대 5회, 90초간 반복합니다.">연속 안내</button><label class="read"><input type="checkbox" id="speak">한국어 읽어주기</label></div></div>
+<div class="end"><button id="talkButton" aria-haspopup="dialog">카톡 보내기</button><label id="directBox" hidden><input id="direct" type="checkbox" autocomplete="off">바로 실행</label><button id="live" aria-pressed="false" title="로컬 안내만 최대 5회, 90초간 반복합니다.">연속 안내</button><label class="read"><input type="checkbox" id="speak">한국어 읽어주기</label></div></div>
 <label id="modelRow" hidden>기기에 설치된 이미지 모델 <input id="model" autocomplete="off" maxlength="100" placeholder="예) gemma3:4b"> <span>Ollama · 127.0.0.1</span></label>
 <div id="liveState" role="status" hidden></div>
 <div id="audio" hidden><meter id="volume" min="0" max="1" value="0"></meter><span>듣는 중 · 말이 끝나면 자동으로 멈춥니다.</span></div>
@@ -40,6 +40,24 @@
 <footer><span id="models">준비 상태 확인 중</span><span id="shortcuts">Esc 중단</span></footer>
 </main>
 </div>
+<dialog id="talk" aria-labelledby="talkTitle">
+<div class="line"><h2 id="talkTitle">카카오톡 보내기</h2><button id="talkClose" class="text">닫기</button></div>
+<div class="tabs" id="talkMethods" role="group" aria-label="보내는 방식">
+<button data-method="pc">PC 카톡</button><button data-method="share">카카오 공식 공유</button><button data-method="practice">연습</button>
+</div>
+<p id="talkHint" class="muted"></p>
+<div id="roomBox"><label for="talkRoom">채팅방 이름 · 띄어쓰기 포함</label>
+<input id="talkRoom" autocomplete="off" spellcheck="false" maxlength="80" placeholder="예) 친구모임방"></div>
+<div class="line"><label for="talkText">보낼 글</label><small id="talkSize"></small></div>
+<textarea id="talkText" rows="3" maxlength="1000" spellcheck="false" autocomplete="off" placeholder="오늘 뭐 해?"></textarea>
+<details id="shareSetup" hidden><summary>카카오 공유 설정</summary>
+<p class="muted">카카오디벨로퍼스 앱에 JavaScript SDK 도메인으로 http://localhost:4000을 등록하고, 제품 링크의 웹 도메인도 등록하세요. 관리자 키나 REST API 키는 입력하지 마세요.</p>
+<label for="shareKey">JavaScript 키</label><input id="shareKey" type="password" maxlength="32" autocomplete="off" spellcheck="false">
+<label for="shareLink">메시지에 함께 표시할 등록 링크</label><input id="shareLink" type="url" maxlength="512" autocomplete="off" spellcheck="false" placeholder="https://">
+</details>
+<div id="talkStatus" role="status" aria-live="polite"></div>
+<div class="line"><button id="talkBack" class="stop">취소</button><button id="talkGo" class="primary">방 열고 한 번 보내기</button></div>
+</dialog>
 <dialog id="nameDialog" aria-labelledby="nameTitle">
 <form id="nameForm">
 <div class="eyebrow">음성 설정</div>
@@ -61,4 +79,4 @@
 <div class="line"><input type="month" id="month" min="1900-01" max="2199-12" aria-label="조회 연월"><button id="holiday">선택한 연월만 보내고 조회</button></div>
 <p id="calendar" role="status"></p><p class="muted">K-Skill 공개 프록시로 연월을 보내 한국천문연구원 자료를 조회합니다. 대화나 화면은 보내지 않습니다.</p><p id="days" role="status"></p>
 </dialog>
-<script src="speech.js"></script><script src="renderer.js"></script></body></html>
+<script src="speech.js"></script><script src="talk.js"></script><script src="renderer.js"></script><script src="composer.js"></script></body></html>

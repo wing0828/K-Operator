@@ -1,8 +1,8 @@
 {
   "name": "korea-shiba-use-desktop",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "productName": "코리아시바유즈",
-  "description": "화면에서 다음 행동을 찾아 주는 한국어 데스크톱 도우미",
+  "description": "한국어로 화면을 안내하고 클릭과 카카오톡 전송을 돕는 데스크톱 앱",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "main": "desktop/main.cjs",
@@ -11,7 +11,8 @@
   },
   "scripts": {
     "start": "node desktop/tools/launch.cjs",
-    "test": "node --test tests/engine.cjs desktop/test/desktop.test.cjs desktop/test/mcp.test.cjs",
+    "test": "node --test tests/engine.cjs desktop/test/desktop.test.cjs desktop/test/mcp.test.cjs desktop/test/talk.test.cjs",
+    "talk:build": "node desktop/tools/build-talk.cjs",
     "voice": "python desktop/tools/voice.py",
     "bench": "node desktop/tools/launch.cjs --ilmoa-bench",
     "smoke": "node desktop/tools/launch.cjs --ilmoa-smoke",

@@ -1,5 +1,7 @@
 'use strict';
-const {app,BrowserWindow,ipcMain,globalShortcut,screen}=require('electron');
+const {app,BrowserWindow,ipcMain,globalShortcut,screen,shell}=require('electron');
+const {sendTalk}=require('./lib/talk.cjs');
+const {openShare}=require('./lib/kakao-share.cjs');
 const {join}=require('node:path');
 const {readFileSync}=require('node:fs');
 const {randomUUID}=require('node:crypto');
@@ -117,8 +119,8 @@ function preview(frame,points=[]){
   const {width,height}=frame;
   return {width,height,png:frame.image.toDataURL(),points:points.slice(0,10).map(p=>mark(width,height,p))};
 }
-async function find({text,id,mode,provider,model}){
-  const signal=reset(),steps=requests(text,mode,provider),request=steps[0];
+async function find({text,id,mode,provider,model,direct}){
+  const signal=reset(),steps=requests(text,mode,provider,direct),request=steps[0];
   if(request.kind!=='find')return {control:request.kind};
   if(!['guide','act'].includes(mode)||!['local','codex','ollama'].includes(provider))throw Error('잘못된 모드입니다.');
   if(id==='gnome'&&(mode!=='act'||provider!=='local'))throw Error('GNOME 클릭은 해줘와 로컬 인식을 선택하세요. 안내만 원하면 화면 공유를 선택하세요.');
@@ -126,6 +128,7 @@ async function find({text,id,mode,provider,model}){
     if(smoke)throw Error('점검 모드입니다.');
     await ollama.verify(model,signal);
   }
+  const cursor=direct&&id!=='practice'&&!view.info.wayland?screen.getCursorScreenPoint():null;
   const frame=await observe(id,signal);
   signal.throwIfAborted();
   if(provider!=='local'){
@@ -133,7 +136,7 @@ async function find({text,id,mode,provider,model}){
     const token=setPlan({...newPlan(request,'guide',frame,[]),op:'send',provider,model});
     return {...preview(frame),token,op:'send',message:'화면 한 장과 요청을 '+name+'에 보냅니다. 개인 정보가 보인다면 취소하세요.',prompt:request.text};
   }
-  return locateStep({steps,index:0,mode},frame,signal);
+  return locateStep({steps,index:0,mode,direct,cursor},frame,signal);
 }
 async function locateStep(flow,frame,signal){
   signal.throwIfAborted();
@@ -162,7 +165,7 @@ async function locateStep(flow,frame,signal){
       const y=Math.max(0,Math.min(frame.height-height,Math.round(center.y-height/2)));
       out.closeup=frame.image.crop({x,y,width,height}).toDataURL();
       out.op='apply';out.token=setPlan({...newPlan(request,mode,frame,points),op:'apply',flow});
-      out.message+=' 위치를 확인한 뒤 승인하세요.';
+      if(!flow.direct)out.message+=' 위치를 확인한 뒤 승인하세요.';
     }else{
       if(mode==='act')out.message+=request.risky?' 민감한 동작은 직접 진행하세요.':!view.inputAllowed(id)?' 이 환경에서는 안내만 가능합니다. 기본 모니터와 접근성 권한을 확인하세요.':' 확실하지 않아 위치만 표시합니다.';
       if(mode==='guide'&&!request.risky&&point.confidence>=.78&&!point.partial)await showPoint(frame,point,signal);
@@ -183,7 +186,8 @@ async function apply(token){
   const p=consume(token,'apply'),signal=active.signal,id=p.frame.id;
   const demo=id==='practice';
   if(smoke&&!demo)throw Error('연습 전용입니다.');
-  const pos=demo||portal?null:screen.getCursorScreenPoint();
+  if(!demo&&p.flow.direct&&!win.isFocused())throw Error('앱을 전환해 바로 실행을 중단했습니다.');
+  const pos=demo||portal?null:p.flow.cursor||screen.getCursorScreenPoint();
   if(!demo)win.hide();
   try{
     if(portal)await portal.settle();
@@ -206,7 +210,10 @@ async function apply(token){
             if(Date.now()>p.expires)throw Error('승인 시간이 끝났습니다.');
           };
           if(portal)await portal.click(point,verify);
-          else await view.nativeClick(id,point,pos,()=>signal.aborted,verify);
+          else{
+            await view.nativeClick(id,point,pos,()=>signal.aborted,verify);
+            if(p.flow.direct)p.flow.cursor=screen.getCursorScreenPoint();
+          }
         }
       }
     });
@@ -216,7 +223,7 @@ async function apply(token){
       if(result.changed){
         out.op='next';
         out.token=setPlan({...newPlan(p.request,'guide',result.after,[]),op:'next',flow:p.flow});
-        out.message+=' 결과가 맞으면 다음 위치를 찾으세요.';
+        if(!p.flow.direct)out.message+=' 결과가 맞으면 다음 위치를 찾으세요.';
       }else out.message+=' 남은 단계를 중단했습니다.';
     }
     return out;
@@ -234,11 +241,31 @@ async function send(token){
   }
   return out;
 }
+function checkTalk({method,mode,id,provider}){
+  if(method==='practice')return;
+  if(smoke)throw Error('점검 모드에서는 연습용 채팅만 열 수 있습니다.');
+  if(!win.isFocused())throw Error('앱을 전환해 카톡 요청을 중단했습니다.');
+  if(mode!=='act'||provider!=='local'||!view.displays().some(d=>d.id===id))
+    throw Error('대상을 실제 화면으로 바꾸고 로컬 인식과 해줘를 선택하세요.');
+}
 function setup(){
   bind('license',()=>readFileSync(join(root,'LICENSE'),'utf8'));
   bind('agree',()=>{accepted=true;return {draft}});
   bind('status',async()=>({os:view.info.os,hotkey,stopkey,displays:view.displays(),voice:require('./lib/voice.cjs').ready(),
     ocr:require('./lib/paddle.cjs').available(),codex:smoke?false:await codex.signedIn()}));
+  bind('talkSend',async data=>{
+    checkTalk(data);
+    const signal=reset();
+    microphoneUntil=0;
+    try{return await sendTalk(data,signal)}
+    finally{if(!smoke&&!signal.aborted&&win&&!win.isDestroyed())win.show()}
+  });
+  bind('talkShare',async data=>{
+    checkTalk({...data,method:'share'});
+    const signal=reset();
+    microphoneUntil=0;
+    await openShare(data,url=>shell.openExternal(url),signal);
+  });
   bind('find',find);bind('next',next);bind('apply',apply);bind('send',send);
   bind('cancel',()=>{reset();microphoneUntil=0});
   bind('listen',()=>{if(smoke)return false;reset();microphoneUntil=Date.now()+9000;return true});

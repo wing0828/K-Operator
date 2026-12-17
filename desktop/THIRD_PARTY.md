@@ -21,6 +21,7 @@
 - [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), [monkt/paddleocr-onnx](https://huggingface.co/monkt/paddleocr-onnx/tree/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65), [ONNX Runtime](https://github.com/microsoft/onnxruntime) — 한국어 탐지 및 인식. [다운로드 파일과 검증 값](tools/ocr.cjs)
 - [tesseract-wasm](https://github.com/robertknight/tesseract-wasm), [Tesseract 언어 데이터](https://github.com/tesseract-ocr/tessdata_fast), @tesseract.js-data/kor·eng — 기본 OCR
 - [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), [Whisper](https://github.com/openai/whisper), [음성 인식 모델 배포본](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) — 다국어 base의 정수 양자화 모델. [다운로드 파일과 검증 값](tools/voice.py)
+- [카카오 JavaScript SDK 2.8.1](https://developers.kakao.com/docs/ko/javascript/download) — 공식 공유를 열 때 별도 브라우저에서 카카오 CDN의 파일을 불러옵니다. SDK와 PC 카카오톡은 앱에 포함하지 않습니다. [카카오톡 공유 안내](https://developers.kakao.com/docs/ko/tutorial/js-share)
 - [Codex CLI](https://github.com/openai/codex), [Ollama](https://github.com/ollama/ollama) — 사용자가 별도로 준비한 안내 도구
 - [한국천문연구원 특일 정보](https://www.data.go.kr/data/15012690/openapi.do) — 온라인 공휴일 조회 원천
 - 우주항공청 [2026년 월력요항](https://www.kasa.go.kr/bbs/BBSMSTR_000000000010/view.do?nttId=B000000001860Pe2zT3), [2027년 월력요항 및 2026년 변경 안내](https://www.kasa.go.kr/prog/plcyBrf/brief/kor/sub01_01_04/view.do?plcyBrfNo=431), 한국천문연구원 [2027년 달력 자료](https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2027) — 기기 내 참고용 날짜. 일반 일요일을 제외하며 임시 지정이나 이후 변경은 반영하지 않습니다.

@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id),api=window.ilmoa;
-let callName='';
+let callName='',agentDraft=false,advanceTimer;
+function direct(){return mode==='act'&&$('provider').value==='local'&&$('direct').checked&&!agentDraft&&!live}
 let mode='guide',generation=0,proposal,recording,erase,available,accepted=false,live;
 function endLive(){
   if(!live)return;
@@ -47,7 +48,7 @@ function clearImage(){
   $('shot').hidden=true;$('shot').removeAttribute('src');$('pointer').replaceChildren();$('empty').hidden=false;
 }
 function revoke(){
-  proposal=undefined;
+  clearTimeout(advanceTimer);proposal=undefined;
   $('approve').hidden=true;
   $('route').hidden=true;$('route').replaceChildren();
 }
@@ -72,13 +73,15 @@ function interrupt(clear=true,continuous=false){
 }
 function stop(control){
   interrupt();
+  $('direct').checked=false;
   if(control==='reset'){
-    $('source').value='practice';$('provider').value='local';$('ask').value='문서함 찾아줘';
+    agentDraft=false;$('source').value='practice';$('provider').value='local';$('ask').value='문서함 찾아줘';
     $('ktext').value='';$('days').textContent='';$('speak').checked=false;
-    mode='guide';settings();
+    mode='guide';
     $('ktext').dispatchEvent(new Event('input'));
   }
-  message(control==='reset'?'연습 화면으로 돌아왔습니다.':control==='clear'?'표시를 지웠습니다.':'중단했습니다. 진행 중인 승인도 취소했습니다.');
+  settings();
+  message(control==='reset'?'연습 화면으로 돌아왔습니다.':control==='clear'?'표시를 지웠습니다.':'중단했습니다. 바로 실행을 껐습니다.');
 }
 function read(text){
   if(!$('speak').checked)return;
@@ -97,15 +100,21 @@ function settings(){
   if(ai)mode='guide';
   $('modelRow').hidden=provider!=='ollama';
   $('act').disabled=ai;
+  if(mode!=='act')$('direct').checked=false;
+  $('directBox').hidden=mode!=='act';
+  $('live').hidden=mode==='act';
+  $('directBox').title=demo?'연습 화면에서만 자동 진행합니다.':available?.os==='Windows'?'직접 요청한 클릭과 PC 카톡 전송을 추가 확인 없이 실행합니다.':'직접 요청한 클릭을 추가 확인 없이 실행합니다.';
   $('live').disabled=ai||mode==='act';
   for(const id of ['guide','act'])$(id).setAttribute('aria-pressed',String(mode===id));
-  $('run').textContent=ai?'전송 전 확인 ↗':mode==='act'?'클릭 위치 찾기 ↗':'위치 찾기 ↗';
+  $('run').textContent=ai?'전송 전 확인 ↗':mode==='act'?(direct()?'바로 실행 ↗':'위치 확인 ↗'):'위치 찾기 ↗';
   $('viewTitle').textContent=$('source').selectedOptions[0].textContent;
   $('privacy').textContent=ai?'승인 시 '+name+'로 전송':'기기 안에서 처리';
   $('privacy').classList.toggle('remote',ai);
   $('lead').textContent=ai?'화면과 요청을 먼저 검토하세요. '+name+'에서 다음 단계를 안내합니다.':
-    demo?mode==='act'?'“설정 열고 도움말 찾아줘”처럼 이어서 말해 보세요.':'연습 화면에서 “문서함 찾아줘”라고 말해 보세요.':
-    mode==='guide'?($('source').value==='portal'?'선택한 화면의 미리보기에 위치를 표시합니다.':'버튼 이름을 말하면 위치를 찾아 4초간 가리킵니다.'):'한 번에 한 곳만 클릭합니다. 승인 후 마우스를 움직이지 마세요.';
+    direct()?(demo?'연습만 진행합니다. “검색 열고 도움말 찾아줘”라고 말해 보세요.':
+      available?.os==='Windows'?'바로 실행 중 · 클릭은 자동으로, PC 카톡은 3초 뒤 한 번 전송합니다.':'바로 실행 중 · 직접 요청한 클릭을 차례로 실행합니다.'):
+    demo?mode==='act'?'바로 실행을 켜면 연습 화면에서 여러 단계를 한 번에 진행합니다.':'연습 화면에서 “문서함 찾아줘”라고 말해 보세요.':
+    mode==='guide'?($('source').value==='portal'?'선택한 화면의 미리보기에 위치를 표시합니다.':'버튼 이름을 말하면 위치를 찾아 4초간 가리킵니다.'):available?.os==='Windows'?'바로 실행을 켜면 클릭과 PC 카톡 전송을 추가 확인 없이 진행합니다.':'바로 실행을 켜면 클릭을 추가 확인 없이 진행합니다.';
   message(demo?'연습 중에는 실제 화면이나 마우스를 사용하지 않습니다.':'요청할 때와 위치를 확인할 때 선택한 화면을 읽습니다. 민감한 창은 먼저 가려 주세요.');
 }
 function paint(result){
@@ -126,7 +135,7 @@ function paint(result){
   }
   if($('source').value!=='practice')erase=setTimeout(clearImage,60000);
 }
-function deliver(result){
+function deliver(result,auto){
   busy(false);revoke();
   if(result.control)return stop(result.control);
   paint(result);message(result.message);
@@ -143,6 +152,15 @@ function deliver(result){
   if(result.op){
     proposal={op:result.op,token:result.token};
     $('approve').textContent=result.op==='next'?'다음 위치 찾기':result.op==='send'?($('provider').value==='codex'?'Codex로 보내기':'Ollama로 보내기'):$('source').value==='practice'?'연습 버튼 클릭':'한 번 클릭';
+    if(auto&&direct()&&result.op!=='send'){
+      const current=proposal;
+      busy(true);
+      $('detail').textContent='바로 실행 중 · Esc로 중단할 수 있습니다.';
+      advanceTimer=setTimeout(()=>{
+        if(proposal===current&&direct())void advance(true);
+      },result.op==='next'?250:650);
+      return;
+    }
     $('approve').hidden=false;
     $('detail').textContent=(result.prompt?'보낼 요청 · '+result.prompt+'  /  ':'')+(result.op==='next'?'다음 단계에서 화면을 새로 읽습니다.':'45초 안에 직접 승인하세요. Esc로 취소할 수 있습니다.');
   }
@@ -153,26 +171,30 @@ function fail(error,g){
   if(g!==generation)return;
   interrupt();message(describe(error),'error');
 }
-async function run(continuous=false){
+async function run(continuous=false,voice=false){
   if(!accepted||document.querySelector('dialog[open]'))return;
+  const auto=direct()&&!continuous;
+  const draft=talkDraft($('ask').value,voice);
+  if(draft){openComposer(draft,auto);agentDraft=false;return}
   const g=interrupt(true,continuous===true);
-  const payload={text:$('ask').value,id:$('source').value,mode,provider:$('provider').value,model:$('model').value.trim()};
+  const payload={text:$('ask').value,id:$('source').value,mode,direct:auto,provider:$('provider').value,model:$('model').value.trim()};
   busy(true);message(payload.provider!=='local'?'보낼 화면을 준비하고 있어요.':'버튼을 찾고 있어요.','busy');
   try{
     const result=await api.find(payload);
-    if(g===generation)deliver(result);
+    if(g===generation)deliver(result,auto);
   }catch(error){fail(error,g)}
 }
-$('approve').onclick=async()=>{
+$('approve').onclick=()=>advance(false);
+async function advance(auto){
   if(!proposal)return;
   const {op,token}=proposal,g=generation;
   revoke();busy(true);
   message(op==='next'?'새 화면에서 다음 위치를 찾고 있어요.':op==='send'?'화면에서 다음 단계를 확인하고 있어요.':'클릭하기 전에 화면을 다시 확인하고 있어요.','busy');
   try{
     const result=await (op==='next'?api.next(token):op==='send'?api.send(token):api.apply(token));
-    if(g===generation)deliver(result);
+    if(g===generation)deliver(result,auto);
   }catch(error){fail(error,g)}
-};
+}
 async function microphone(continuous=false){
   if(!accepted||document.querySelector('dialog[open]'))return;
   if(recording)return stop();
@@ -229,19 +251,20 @@ async function spoken({text,control}){
     message(text?'마이크를 누르고 이름 뒤에 요청도 함께 말해 주세요.':'한 번 더 말해 주세요.');
     return;
   }
-  $('ask').value=command;
+  agentDraft=false;$('ask').value=command;
   if(live)live.used++;
-  await run(Boolean(live));
+  await run(Boolean(live),true);
 }
 $('live').onclick=startLive;
 $('mic').onclick=()=>microphone();
 $('stop').onclick=()=>stop();
 $('run').onclick=()=>run();
 $('ask').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!$('run').disabled)run()});
-$('ask').oninput=()=>{if(live||proposal||recording||$('run').disabled||!$('shot').hidden){interrupt();settings()}};
+$('ask').oninput=e=>{if(e.isTrusted&&agentDraft){agentDraft=false;settings()}if(live||proposal||recording||$('run').disabled||!$('shot').hidden){interrupt();settings()}};
 $('model').oninput=()=>{interrupt();settings()};
 $('speak').onchange=()=>{if(!$('speak').checked)speechSynthesis.cancel();else read('한국어로 읽어 드릴게요.')};
-for(const key of ['source','provider'])$(key).onchange=()=>{interrupt();settings()};
+$('direct').onchange=()=>{interrupt();settings()};
+for(const key of ['source','provider'])$(key).onchange=()=>{interrupt();$('direct').checked=false;settings()};
 for(const key of ['guide','act'])$(key).onclick=()=>{interrupt();mode=key;settings()};
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||!accepted||document.querySelector('dialog[open]'))return;
@@ -249,7 +272,7 @@ document.addEventListener('keydown',e=>{
 });
 api.command(key=>{
   if(!accepted)return;
-  if(key==='stop')stop();
+  if(key==='stop'){if($('talk').open)$('talk').close();stop()}
   if(key==='mic')microphone();
   if(key==='expire'&&proposal){revoke();clearImage();message('승인 시간이 끝났습니다. 필요한 경우 다시 찾아 주세요.')}
 });
@@ -266,7 +289,7 @@ $('accept').onclick=async()=>{
   accepted=true;$('terms').close();$('workspace').hidden=false;settings();
   const status=api.status();
   if(draft){
-    $('ask').value=draft;
+    agentDraft=true;$('ask').value=draft;
     message('다른 에이전트에서 받은 요청입니다. 내용을 확인한 뒤 화면을 선택하고 직접 시작하세요.');
   }else void run();
   const s=available=await status;

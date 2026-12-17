@@ -26,6 +26,28 @@ main{width:min(92%,1100px);margin:14px auto}
 #mic svg,#empty svg{stroke:currentColor;stroke-linecap:round;stroke-width:1.9;fill:none}
 #modelRow{margin-top:12px;flex-wrap:wrap}
 #modelRow input{font-size:14px;padding:6px 12px}
+#talkButton{padding:6px 11px;background:#ffed81;color:#443000;border-color:#f2df67;font-size:13px;border-radius:10px}
+#talkButton:hover{background:#ffe750}
+#talk{width:min(92vw,550px);padding:18px 25px}
+#talkMethods{margin:6px 0}
+#talkMethods button{flex:1;font-size:14px;padding:9px 6px}
+#talk label{font-weight:650;color:#214b44;margin:12px 0 5px}
+#talk input:not([type=checkbox]){width:100%}
+#talk textarea{resize:vertical;font-size:17px;display:block}
+#directBox{font-weight:700;cursor:pointer;color:var(--green);border:1px solid var(--line);border-radius:10px;padding:5px 9px}
+#directBox:has(:checked){color:#784200;background:#fff4dc;border-color:#e3bc76}
+#talk textarea[readonly]{background:#f6faf9}
+#talk[data-pending] #talkStatus{background:#fff5de;color:#784200;font-weight:700}
+#talk[data-pending] #talkBack{font-size:16px;flex:1}
+#talk:has(#shareSetup[open]:not([hidden])) textarea{height:76px}
+#talk #shareSetup label{margin:6px 0 4px}
+#talk #shareSetup input{font-size:14px;padding:6px 12px}
+#talkStatus{font-size:14px;margin:10px 0;white-space:pre-wrap;background:#edf7f3;border-radius:12px;padding:12px 15px;color:var(--green)}
+#talkStatus.error{background:#fff3ed;color:#a33229}
+#talkStatus:empty{display:none}
+#shareSetup{margin:9px 0}
+#talkSize{align-self:end}
+#talkGo{margin-top:4px}
 #live{font-size:13px;border-radius:10px;padding:6px 10px;color:var(--green)}
 #live[aria-pressed=true]{background:#fff2ec;color:#9d2e1d;border-color:#ff9f85}
 #liveState{border-radius:10px;background:#fff6e6;color:#824b16;font-size:13px;padding:6px 12px;margin-top:10px}
