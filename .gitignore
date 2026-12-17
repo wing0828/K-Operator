@@ -11,6 +11,13 @@
 *.docx
 .env*
 node_modules/
+/desktop/models/
+/dist/
+/desktop/test/output/
+*.f32
+*.wav
+*.bgra
+__pycache__/
 test-results/
 playwright-report/
 *.log

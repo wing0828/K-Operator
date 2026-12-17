@@ -1,0 +1,26 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {PassThrough}=require('node:stream');
+const {serve}=require('../tools/mcp.cjs');
+test('MCP exposes one draft handoff and never accepts coordinates or approval flags',async()=>{
+  const input=new PassThrough(),output=new PassThrough(),drafts=[],responses=[];
+  output.on('data',b=>responses.push(JSON.parse(b)));
+  serve(input,output,text=>drafts.push(text));
+  const send=(id,method,params)=>input.write(JSON.stringify({id,jsonrpc:'2.0',method,params})+'\n');
+  send(1,'tools/list');
+  send(2,'initialize',{protocolVersion:'2025-06-18'});
+  send(undefined,'notifications/initialized');
+  send(3,'tools/list');
+  send(4,'tools/call',{name:'ilmoa_prepare',arguments:{text:'설정',approved:true}});
+  send(5,'tools/call',{name:'click',arguments:{x:0,y:0}});
+  send(6,'tools/call',{name:'ilmoa_prepare',arguments:{text:'설정 버튼 찾아줘'}});
+  send(7,'tools/call',{name:'ilmoa_prepare',arguments:{text:'설정\n명령'}});
+  input.end();await new Promise(resolve=>setImmediate(resolve));
+  const response=id=>responses.find(r=>r.id===id);
+  assert.equal(response(1).error.code,-32600);
+  assert.equal(response(2).result.protocolVersion,'2025-06-18');
+  assert.deepEqual(response(3).result.tools.map(t=>t.name),['ilmoa_prepare']);
+  for(const id of [4,5,7])assert.equal(response(id).error.code,-32602);
+  assert.equal(response(6).result.isError,false);
+  assert.deepEqual(drafts,['설정 버튼 찾아줘']);
+});

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src data:; script-src 'self'; worker-src 'self'; connect-src 'none'; media-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>일모아 · 화면 도우미</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<dialog id="terms" aria-labelledby="termsTitle">
+<div class="eyebrow">ILMOA &nbsp; / &nbsp; DESKTOP</div><h2 id="termsTitle">내 화면을 함께 보는 도우미</h2>
+<p>처음에는 연습 화면만 사용합니다. 내 화면을 선택하면 실행할 때 해당 화면을 읽고, 마이크는 직접 켰을 때만 듣습니다. 연속 안내는 최대 90초 동안 요청을 들을 때마다 선택한 화면을 읽습니다.</p>
+<p>비상업적 이용 전용입니다. 판매, 수익 목적의 콘텐츠 제작과 영리 업무 사용은 허용하지 않습니다.</p>
+<details id="licenseBox"><summary>이용 조건 전문</summary><pre id="licenseText" tabindex="0"></pre></details>
+<button id="accept" class="primary">비상업적 이용 조건에 동의하고 시작</button>
+</dialog>
+<div id="workspace" hidden>
+<header><div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#16584d"/><path d="M10 17v6m5-11v16m5-20v24m5-19v14m5-10v6" stroke="#d5fa87" stroke-width="3" stroke-linecap="round"/></svg>일모아 <span id="os"></span></div>
+<div class="end"><button class="text" id="license">비상업적 이용</button><button id="tools">한국어 도구 <b>＋</b></button><button class="stop" id="stop">■ &nbsp;중단</button></div></header>
+<main>
+<section class="command">
+<div class="line"><div><h1>어디를 도와드릴까요?</h1><p class="muted" id="lead">연습 화면에서 “문서함 찾아줘”라고 말해 보세요.</p></div>
+<div class="tabs"><button id="guide" aria-pressed="true">알려줘</button><button id="act" aria-pressed="false">해줘</button></div></div>
+<div class="entry"><button id="mic" aria-label="한국어 음성 입력" title="한국어 음성 입력">
+<svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
+<input id="ask" type="text" maxlength="500" autocomplete="off" spellcheck="false" value="문서함 찾아줘" aria-label="컴퓨터에 할 요청" placeholder="예) 설정 버튼 어디 있어?"><button class="primary" id="run">위치 찾기 ↗</button></div>
+<div class="line settings"><div class="end"><label>대상 <select id="source"><option value="practice">연습 화면</option></select></label>
+<label>분석 <select id="provider"><option value="local">로컬 인식</option><option value="codex">Codex 안내</option><option value="ollama">Ollama 안내</option></select></label></div>
+<div class="end"><button id="live" aria-pressed="false" title="로컬 안내만 최대 5회, 90초간 반복합니다.">연속 안내</button><label class="read"><input type="checkbox" id="speak">한국어 읽어주기</label></div></div>
+<label id="modelRow" hidden>기기에 설치된 이미지 모델 <input id="model" autocomplete="off" maxlength="100" placeholder="예) gemma3:4b"> <span>Ollama · 127.0.0.1</span></label>
+<div id="liveState" role="status" hidden></div>
+<div id="audio" hidden><meter id="volume" min="0" max="1" value="0"></meter><span>듣는 중 · 말이 끝나면 자동으로 멈춥니다.</span></div>
+</section>
+<section class="surface">
+<div class="line"><h2 id="viewTitle">연습 화면</h2><span id="privacy">기기 안에서 처리</span></div>
+<div id="route" aria-label="진행 단계" hidden></div>
+<div class="frame" id="frame"><div id="empty"><svg width="70" height="58" viewBox="0 0 70 58" aria-hidden="true"><rect x="4" y="4" width="62" height="42" rx="9"/><path d="M24 54h22M35 46v8M18 20v10M26 15v20M34 12v25M42 18v13M50 22v5"/></svg><strong>화면을 선택하고 요청하세요</strong><small>“설정 버튼 찾아줘” &nbsp; · &nbsp; “검색 눌러줘”</small></div>
+<img id="shot" hidden alt="이번 요청에 사용한 화면"><svg id="pointer" aria-hidden="true"></svg></div>
+<div class="line response"><img id="closeup" hidden alt="클릭 후보 주변 확대"><div><p id="message" role="status" aria-live="polite">연습 중에는 내 컴퓨터의 화면이나 마우스를 사용하지 않습니다.</p><small id="detail"></small></div>
+<button id="approve" class="primary" hidden>한 번 클릭</button></div>
+</section>
+<footer><span id="models">준비 상태 확인 중</span><span id="shortcuts">Esc 중단</span></footer>
+</main>
+</div>
+<dialog id="ktools" aria-labelledby="optionsTitle"><div class="line"><h2 id="optionsTitle">한국어 도구</h2><button id="closeTools">닫기</button></div>
+<p class="muted">현재 화면과 별도로 사용하는 선택 기능입니다.</p>
+<button class="wide" id="document"><b>카톡과 한글 문서 정리</b><span>TXT · HWPX · 일정 파일 &nbsp; ↗</span></button>
+<h3>글자 수와 나이스 바이트</h3><textarea rows="4" id="ktext" maxlength="16000" placeholder="공백과 줄바꿈을 포함해서 계산할 글을 붙여 넣으세요." spellcheck="false" autocomplete="off"></textarea>
+<p id="counts">0자 · 공백 제외 0자 · UTF-8 0B · 나이스 0B</p>
+<h3>대한민국 공휴일</h3>
+<div class="line"><input type="month" id="month" min="1900-01" max="2199-12" aria-label="조회 연월"><button id="holiday">선택한 연월만 보내고 조회</button></div>
+<p id="calendar" role="status"></p><p class="muted">K-Skill 공개 프록시로 연월을 보내 한국천문연구원 자료를 조회합니다. 대화나 화면은 보내지 않습니다.</p><p id="days" role="status"></p>
+</dialog>
+<script src="speech.js"></script><script src="renderer.js"></script></body></html>

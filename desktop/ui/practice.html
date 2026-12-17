@@ -1,0 +1,15 @@
+<!doctype html><html lang="ko"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'self'">
+<style>
+body{margin:0;background:#f4f6fb;color:#16233a;font:18px system-ui,'Malgun Gothic',sans-serif;padding:32px 54px 0;box-sizing:border-box}
+header{display:flex;justify-content:space-between;align-items:center;margin:0 0 26px}
+h1{font-size:27px;margin:0}span{color:#526178;font-size:17px}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:21px}
+button{height:100px;background:#fff;color:#20344c;font:500 29px 'Malgun Gothic',system-ui,sans-serif;border-radius:17px;border:1px solid #dce3ed}
+button:nth-child(even){background:#193c43;color:white}
+button.chosen{background:#0566df;color:white;box-shadow:0 0 0 5px #8bbcff}
+#out{font-size:21px;margin:18px 0 0;color:#065abc;line-height:1.5}
+</style></head><body>
+<header><h1>내 모임</h1><span>연습용 화면 · 실제 파일과 무관</span></header>
+<main><button>설정</button><button>문서함</button><button>도움말</button><button>일정 확인</button><button>새로운 문서</button><button>검색</button><button>다음</button><button>글자 수</button><button>정리하기</button></main>
+<p id="out">버튼을 누르면 이곳에 결과가 나타납니다.</p><script src="practice.js"></script></body></html>

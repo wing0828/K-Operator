@@ -1,0 +1,31 @@
+{
+  "name": "ilmoa-desktop",
+  "version": "0.2.0",
+  "productName": "일모아",
+  "description": "화면에서 다음 행동을 찾아 주는 한국어 데스크톱 도우미",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "main": "desktop/main.cjs",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "node desktop/tools/launch.cjs",
+    "test": "node --test tests/engine.cjs desktop/test/desktop.test.cjs desktop/test/mcp.test.cjs",
+    "voice": "python desktop/tools/voice.py",
+    "bench": "node desktop/tools/launch.cjs --ilmoa-bench",
+    "smoke": "node desktop/tools/launch.cjs --ilmoa-smoke",
+    "ocr": "node desktop/tools/ocr.cjs"
+  },
+  "dependencies": {
+    "@jitsi/robotjs": "0.6.24",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/kor": "1.0.0",
+    "onnxruntime-node": "1.31.1",
+    "sherpa-onnx-node": "2.0.4",
+    "tesseract-wasm": "0.11.0"
+  },
+  "devDependencies": {
+    "electron": "45.8.1"
+  }
+}
