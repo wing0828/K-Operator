@@ -52,6 +52,13 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px}
 .surface:has(#closeup:not([hidden])) .frame{height:clamp(140px,calc(100vh - 576px),580px)}.response p{font-weight:650}.response small{display:block;max-height:60px;overflow:auto}
 footer{font-size:12px;flex-wrap:wrap;margin:0 5px}
 dialog{width:min(92vw,520px);max-height:90vh;padding:28px;overflow:auto;color:inherit;box-shadow:0 18px 65px #122c241c}
+#editName{max-width:clamp(106px,17vw,210px);overflow:hidden;text-overflow:ellipsis}
+#callName{width:100%;margin:6px 0;font-size:18px}
+#nameForm label{font-weight:700;margin-top:18px;color:var(--green)}
+#nameExample{padding:14px 16px;border-radius:12px;background:#edf7f3;color:var(--green);margin:18px 0}
+#nameExample.error{color:#a33229;background:#fff3ed}
+#nameForm .primary{padding:9px 23px}
+#clearName{padding:6px 0}
 dialog::backdrop{background:#0f302c42}#terms::backdrop{background:transparent}
 dialog h2{font-size:23px;margin:8px 0}.eyebrow{font:700 12px system-ui;color:#13755f;letter-spacing:.12em}
 dialog p{margin:10px 0}#terms details{margin:18px 0}summary{color:var(--green);cursor:pointer;font-weight:700}
@@ -61,5 +68,5 @@ textarea{resize:vertical}#counts,#days,#calendar{font-size:14px;color:var(--gree
 #days{max-height:130px;overflow:auto}#audio{font-size:13px;color:#a33229;padding-top:12px}#message.error{color:#a33229}
 #message.busy{color:var(--green);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.52}}
-@media(max-width:800px){main{width:96%;margin:10px auto}.command,.surface{padding:15px 18px}h1{font-size:23px}header{padding:10px 2%}.settings .end{gap:6px}footer{font-size:11px}.tabs button{padding:8px 13px}#closeup{width:114px;height:58px}.brand span{display:none}}
+@media(max-width:800px){header .end{gap:6px}header button{padding:9px 10px}main{width:96%;margin:10px auto}.command,.surface{padding:15px 18px}h1{font-size:23px}header{padding:10px 2%}.settings .end{gap:6px}footer{font-size:11px}.tabs button{padding:8px 13px}#closeup{width:114px;height:58px}.brand span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}

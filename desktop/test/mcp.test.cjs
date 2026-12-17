@@ -19,6 +19,8 @@ test('MCP exposes one draft handoff and never accepts coordinates or approval fl
   const response=id=>responses.find(r=>r.id===id);
   assert.equal(response(1).error.code,-32600);
   assert.equal(response(2).result.protocolVersion,'2025-06-18');
+  assert.equal(response(2).result.serverInfo.title,'코리아시바유즈');
+  assert.match(response(3).result.tools[0].description,/코리아시바유즈/);
   assert.deepEqual(response(3).result.tools.map(t=>t.name),['ilmoa_prepare']);
   for(const id of [4,5,7])assert.equal(response(id).error.code,-32602);
   assert.equal(response(6).result.isError,false);

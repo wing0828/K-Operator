@@ -1,5 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id),api=window.ilmoa;
+let callName='';
 let mode='guide',generation=0,proposal,recording,erase,available,accepted=false,live;
 function endLive(){
   if(!live)return;
@@ -153,7 +154,7 @@ function fail(error,g){
   interrupt();message(describe(error),'error');
 }
 async function run(continuous=false){
-  if(!accepted||$('ktools').open||$('terms').open)return;
+  if(!accepted||document.querySelector('dialog[open]'))return;
   const g=interrupt(true,continuous===true);
   const payload={text:$('ask').value,id:$('source').value,mode,provider:$('provider').value,model:$('model').value.trim()};
   busy(true);message(payload.provider!=='local'?'보낼 화면을 준비하고 있어요.':'버튼을 찾고 있어요.','busy');
@@ -173,7 +174,7 @@ $('approve').onclick=async()=>{
   }catch(error){fail(error,g)}
 };
 async function microphone(continuous=false){
-  if(!accepted||$('terms').open||$('ktools').open)return;
+  if(!accepted||document.querySelector('dialog[open]'))return;
   if(recording)return stop();
   const g=interrupt(continuous!==true,continuous===true);
   if(live)$('liveState').textContent='연속 안내 '+(live.used+1)+' / 5 · 마이크와 화면 인식 사용 · “멈춰” 또는 Esc로 종료';
@@ -206,11 +207,7 @@ async function microphone(continuous=false){
       try{
         const result=await api.transcribe(samples.slice(0,used));
         if(g!==generation)return;
-        if(result.control)return stop(result.control);
-        if(!result.text){endLive();busy(false);message('한 번 더 말해 주세요.');return}
-        $('ask').value=result.text;
-        if(live)live.used++;
-        await run(Boolean(live));
+        await spoken(result);
       }catch(error){fail(error,g)}
     };
     mic.source.connect(mic.node);mic.node.connect(ctx.destination);
@@ -221,6 +218,20 @@ async function microphone(continuous=false){
   }catch(error){
     fail(Error(error.name==='NotAllowedError'?'기기 설정에서 마이크 권한을 확인하세요.':'마이크를 시작하지 못했습니다. 입력 장치와 권한을 확인하세요.'),g);
   }
+}
+async function spoken({text,control}){
+  if(control)return stop(control);
+  // Prefer stopping over a screen lookup even if speech recognition missed the name.
+  if(callName&&/(?:^|[\s,，])(?:멈춰(?:\s*줘|\s*주세요|요)?|중단(?:해\s*줘)?|스톱|stop)[.?!。！\s]*$/i.test(text))return stop();
+  const command=callRequest(text,callName)??text;
+  if(!command){
+    endLive();busy(false);
+    message(text?'마이크를 누르고 이름 뒤에 요청도 함께 말해 주세요.':'한 번 더 말해 주세요.');
+    return;
+  }
+  $('ask').value=command;
+  if(live)live.used++;
+  await run(Boolean(live));
 }
 $('live').onclick=startLive;
 $('mic').onclick=()=>microphone();
@@ -233,7 +244,7 @@ $('speak').onchange=()=>{if(!$('speak').checked)speechSynthesis.cancel();else re
 for(const key of ['source','provider'])$(key).onchange=()=>{interrupt();settings()};
 for(const key of ['guide','act'])$(key).onclick=()=>{interrupt();mode=key;settings()};
 document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape'||!accepted||$('ktools').open||$('terms').open)return;
+  if(e.key!=='Escape'||!accepted||document.querySelector('dialog[open]'))return;
   e.preventDefault();stop();
 });
 api.command(key=>{
@@ -250,6 +261,8 @@ $('license').onclick=()=>{
 $('accept').onclick=async()=>{
   if(accepted){$('terms').close();return}
   const {draft}=await api.agree();
+  try{callName=localStorage.getItem('callName')||''}catch{callName=''}
+  nameButton();
   accepted=true;$('terms').close();$('workspace').hidden=false;settings();
   const status=api.status();
   if(draft){
@@ -262,6 +275,40 @@ $('accept').onclick=async()=>{
   $('models').textContent=[s.ocr?'한국어 OCR':'기본 OCR',s.voice?'음성 준비됨':'음성 모델 미설치',s.codex?'Codex 로그인됨':'Codex 미연결'].join(' · ');
   const mod=s.os==='macOS'?'⌘':'Ctrl';
   $('shortcuts').textContent=[s.hotkey?mod+'+Shift+Space 음성':'',s.stopkey?mod+'+Shift+Backspace 중단':'Esc 중단'].filter(Boolean).join(' · ');
+};
+function nameButton(){
+  $('editName').textContent=callName?'호출명 · '+callName:'호출명 설정';
+  $('editName').title=callName?'호출명 변경 · '+callName:'호출명 설정';
+}
+function nameExample(){
+  const name=$('callName').value.trim().normalize('NFC');
+  const valid=/^[가-힣a-z0-9 ]{0,24}$/i.test(name);
+  const code=name.charCodeAt(name.length-1)-0xac00;
+  const ending=code>=0&&code<=11171?(code%28?'아':'야'):'';
+  $('nameExample').classList.toggle('error',!valid);
+  $('nameExample').textContent=!valid?'한글, 영문, 숫자와 공백만 사용할 수 있어요.':
+    name?'“'+name+ending+', 문서함 찾아줘”':'호출명 없이 “문서함 찾아줘”';
+  $('clearName').disabled=!name;
+  return valid?name:null;
+}
+$('editName').onclick=()=>{
+  interrupt();settings();$('callName').value=callName;
+  nameExample();$('nameDialog').showModal();$('callName').select();
+};
+$('callName').oninput=nameExample;
+$('cancelName').onclick=()=>$('nameDialog').close();
+$('clearName').onclick=()=>{$('callName').value='';nameExample();$('callName').focus()};
+$('nameForm').onsubmit=e=>{
+  e.preventDefault();
+  const name=nameExample();
+  if(name===null){$('callName').focus();return}
+  try{
+    if(name)localStorage.setItem('callName',name);else localStorage.removeItem('callName');
+  }catch{
+    $('nameExample').textContent='호출명을 저장하지 못했습니다. 기기의 저장 공간을 확인하세요.';return;
+  }
+  callName=name;nameButton();$('nameDialog').close();
+  message(name?'호출명을 “'+name+'”로 저장했습니다. 마이크를 누르고 불러 보세요.':'호출명 없이 사용할 수 있습니다.');
 };
 $('tools').onclick=()=>{interrupt();settings();$('ktools').showModal();void localCalendar()};
 $('closeTools').onclick=()=>$('ktools').close();

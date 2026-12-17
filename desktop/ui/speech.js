@@ -20,4 +20,16 @@ class VoiceGate {
       (this.speaking?this.silent>=24:this.frames>=267)};
   }
 }
-if(typeof module!=='undefined')module.exports=VoiceGate;
+// null means ordinary speech, an empty string means the name alone.
+function callRequest(text,name){
+  if(!/^[가-힣a-z0-9 ]{1,24}$/iu.test(name)||!name.trim())return null;
+  const letters=name.replaceAll(' ','').split('').join('\\s*');
+  const prefix=new RegExp('^'+letters+'(?:\\s*[아야])?(?:[\\s,，.!?。！？]+|$)','iu');
+  const input=text.normalize('NFC').trim(),match=prefix.exec(input);
+  if(!match)return null;
+  const rest=input.slice(match[0].length);
+  // A name can itself be the label of the button the user wants to find.
+  if(/^(?:찾아|보여|눌러|클릭|열어|어디|선택|알려)(?:\s*(?:줘|주세요|해|요|야|있어|있어요))*[.!?]?$/.test(rest))return null;
+  return rest;
+}
+if(typeof module!=='undefined')module.exports={VoiceGate,callRequest};

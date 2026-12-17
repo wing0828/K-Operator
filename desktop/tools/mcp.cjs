@@ -4,10 +4,11 @@
 const {spawn}=require('node:child_process');
 const {join}=require('node:path');
 const {createInterface}=require('node:readline');
+const {productName,version}=require('../../package.json');
 const versions=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const tools=[{
   name:'ilmoa_prepare',
-  description:'일모아에서 한국어 화면 안내 요청 초안을 엽니다. 화면 선택, 분석, 클릭은 사용자가 직접 진행합니다. 민감한 정보는 넣지 마세요. 비상업적 용도 전용.',
+  description:productName+'에서 한국어 화면 안내 요청 초안을 엽니다. 화면 선택, 분석, 클릭은 사용자가 직접 진행합니다. 민감한 정보는 넣지 마세요. 비상업적 용도 전용.',
   inputSchema:{type:'object',additionalProperties:false,properties:{text:{type:'string',minLength:1,maxLength:300}},required:['text']}
 }];
 function valid(text){
@@ -33,7 +34,7 @@ function serve(input,output,show){
     if(method==='initialize'){
       started=true;ready=false;
       return send(id,{result:{protocolVersion:versions.includes(params?.protocolVersion)?params.protocolVersion:versions[0],
-        capabilities:{tools:{}},serverInfo:{name:'ilmoa',version:require('../../package.json').version}}});
+        capabilities:{tools:{}},serverInfo:{name:'ilmoa',title:productName,version}}});
     }
     if(method==='ping')return send(id,{result:{}});
     if(!ready)return error(id,-32600,'Initialize first');
@@ -41,8 +42,8 @@ function serve(input,output,show){
     if(method!=='tools/call')return error(id,-32601,'Unknown method');
     const a=params?.arguments;
     if(params?.name!==tools[0].name||!valid(a?.text)||Object.keys(a).length!==1)return error(id,-32602,'Expected one Korean request');
-    let text='앱 시작을 요청했습니다. 일모아에서 내용을 확인하고 화면을 선택하세요. 아직 분석하거나 클릭하지 않았습니다.',isError=false;
-    try{await show(a.text.trim())}catch{isError=true;text='이미 검토 중인 요청이 있거나 일모아를 시작할 수 없습니다.'}
+    let text='앱 시작을 요청했습니다. '+productName+'에서 내용을 확인하고 화면을 선택하세요. 아직 분석하거나 클릭하지 않았습니다.',isError=false;
+    try{await show(a.text.trim())}catch{isError=true;text='이미 검토 중인 요청이 있거나 '+productName+'를 시작할 수 없습니다.'}
     send(id,{result:{content:[{type:'text',text}],isError}});
   });
 }

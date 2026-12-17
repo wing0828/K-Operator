@@ -1,5 +1,5 @@
 'use strict';
-const {app,BrowserWindow,ipcMain,globalShortcut,screen,session}=require('electron');
+const {app,BrowserWindow,ipcMain,globalShortcut,screen}=require('electron');
 const {join}=require('node:path');
 const {readFileSync}=require('node:fs');
 const {randomUUID}=require('node:crypto');
@@ -42,7 +42,7 @@ function notify(key){
 function bind(key,fn){
   ipcMain.handle('ilmoa:'+key,async(event,payload)=>{
     if(!win||win.isDestroyed()||event.sender!==win.webContents||event.senderFrame!==win.webContents.mainFrame||event.senderFrame.url!==url||
-       (!accepted&&!['license','agree'].includes(key)))throw Error('직접 일모아를 열고 이용 조건을 확인하세요.');
+       (!accepted&&!['license','agree'].includes(key)))throw Error('직접 '+app.getName()+'를 열고 이용 조건을 확인하세요.');
     let operation;
     try{
       const result=fn(payload);
@@ -261,7 +261,6 @@ function setup(){
     await documentWindow.loadFile(join(root,'일모아.html'));
   });
 }
-app.setName('일모아');
 app.whenReady().then(async()=>{
   if(!app.isPackaged&&process.argv.includes('--ilmoa-bench')){await require('./test/benchmark.cjs').start(app);return}
   if(smoke){await require('./test/smoke.cjs').start(app,boot);return}
@@ -269,12 +268,12 @@ app.whenReady().then(async()=>{
 }).catch(err=>{console.error(err.message);app.exit(1)});
 async function boot(){
   win=protect(new BrowserWindow({width:990,height:790,minWidth:690,minHeight:600,show:false,backgroundColor:'#f4f6fa',
-    title:'일모아 · 화면 도우미',webPreferences:{...secure,offscreen:smoke,backgroundThrottling:!smoke,preload:join(__dirname,'preload.cjs')}}));
-  session.defaultSession.setPermissionRequestHandler((contents,permission,cb,details)=>{
+    title:app.getName()+' · 화면 도우미',webPreferences:{...secure,partition:smoke?'practice':undefined,offscreen:smoke,backgroundThrottling:!smoke,preload:join(__dirname,'preload.cjs')}}));
+  win.webContents.session.setPermissionRequestHandler((contents,permission,cb,details)=>{
     cb(!smoke&&!!win&&!win.isDestroyed()&&contents===win.webContents&&contents.getURL()===url&&accepted&&permission==='media'&&
       details.mediaTypes?.length===1&&details.mediaTypes[0]==='audio'&&Date.now()<microphoneUntil);
   });
-  session.defaultSession.setPermissionCheckHandler((contents,permission)=>Boolean(!smoke&&win&&!win.isDestroyed()&&contents===win.webContents&&permission==='media'&&accepted&&Date.now()<microphoneUntil));
+  win.webContents.session.setPermissionCheckHandler((contents,permission)=>Boolean(!smoke&&win&&!win.isDestroyed()&&contents===win.webContents&&permission==='media'&&accepted&&Date.now()<microphoneUntil));
   setup();
   win.webContents.on('did-start-navigation',(_,u,isInPlace,main)=>{if(main&&!isInPlace){accepted=false;reset();microphoneUntil=0}});
   win.on('closed',()=>{reset();win=null;app.quit()});

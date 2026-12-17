@@ -2,19 +2,19 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src data:; script-src 'self'; worker-src 'self'; connect-src 'none'; media-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>일모아 · 화면 도우미</title>
+<title>코리아시바유즈 · 화면 도우미</title>
 <link rel="stylesheet" href="style.css"></head>
 <body>
 <dialog id="terms" aria-labelledby="termsTitle">
-<div class="eyebrow">ILMOA &nbsp; / &nbsp; DESKTOP</div><h2 id="termsTitle">내 화면을 함께 보는 도우미</h2>
+<div class="eyebrow">코리아시바유즈 &nbsp; · &nbsp; 데스크톱</div><h2 id="termsTitle">내 화면을 함께 보는 도우미</h2>
 <p>처음에는 연습 화면만 사용합니다. 내 화면을 선택하면 실행할 때 해당 화면을 읽고, 마이크는 직접 켰을 때만 듣습니다. 연속 안내는 최대 90초 동안 요청을 들을 때마다 선택한 화면을 읽습니다.</p>
 <p>비상업적 이용 전용입니다. 판매, 수익 목적의 콘텐츠 제작과 영리 업무 사용은 허용하지 않습니다.</p>
-<details id="licenseBox"><summary>이용 조건 전문</summary><pre id="licenseText" tabindex="0"></pre></details>
+<details id="licenseBox"><summary>이용 조건 전문</summary><p>코리아시바유즈는 일모아의 새 데스크톱 이름입니다. 두 버전 모두 아래 조건이 적용됩니다.</p><pre id="licenseText" tabindex="0"></pre></details>
 <button id="accept" class="primary">비상업적 이용 조건에 동의하고 시작</button>
 </dialog>
 <div id="workspace" hidden>
-<header><div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#16584d"/><path d="M10 17v6m5-11v16m5-20v24m5-19v14m5-10v6" stroke="#d5fa87" stroke-width="3" stroke-linecap="round"/></svg>일모아 <span id="os"></span></div>
-<div class="end"><button class="text" id="license">비상업적 이용</button><button id="tools">한국어 도구 <b>＋</b></button><button class="stop" id="stop">■ &nbsp;중단</button></div></header>
+<header><div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#16584d"/><path d="M10 17v6m5-11v16m5-20v24m5-19v14m5-10v6" stroke="#d5fa87" stroke-width="3" stroke-linecap="round"/></svg>코리아시바유즈 <span id="os"></span></div>
+<div class="end"><button class="text" id="license">비상업적 이용</button><button id="editName" aria-haspopup="dialog">호출명 설정</button><button id="tools">한국어 도구 <b>＋</b></button><button class="stop" id="stop">■ &nbsp;중단</button></div></header>
 <main>
 <section class="command">
 <div class="line"><div><h1>어디를 도와드릴까요?</h1><p class="muted" id="lead">연습 화면에서 “문서함 찾아줘”라고 말해 보세요.</p></div>
@@ -40,6 +40,18 @@
 <footer><span id="models">준비 상태 확인 중</span><span id="shortcuts">Esc 중단</span></footer>
 </main>
 </div>
+<dialog id="nameDialog" aria-labelledby="nameTitle">
+<form id="nameForm">
+<div class="eyebrow">음성 설정</div>
+<h2 id="nameTitle">어떤 이름으로 부를까요?</h2>
+<p>마이크나 연속 안내를 켜야 들을 수 있어요. 이름은 생략해도 됩니다.</p>
+<label for="callName">호출명</label>
+<input id="callName" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="예) 보리" aria-describedby="nameHint nameExample" autofocus>
+<small id="nameHint">한글, 영문, 숫자와 공백으로 24자까지 입력하세요. 이 기기에만 저장됩니다.</small>
+<p id="nameExample" role="status"></p>
+<div class="line"><button type="button" id="clearName" class="text">호출명 지우기</button>
+<div class="end"><button type="button" id="cancelName">취소</button><button id="saveName" class="primary">저장</button></div></div>
+</form></dialog>
 <dialog id="ktools" aria-labelledby="optionsTitle"><div class="line"><h2 id="optionsTitle">한국어 도구</h2><button id="closeTools">닫기</button></div>
 <p class="muted">현재 화면과 별도로 사용하는 선택 기능입니다.</p>
 <button class="wide" id="document"><b>카톡과 한글 문서 정리</b><span>TXT · HWPX · 일정 파일 &nbsp; ↗</span></button>

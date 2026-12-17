@@ -7,7 +7,7 @@ const {validate}=require('../lib/codex.cjs');
 const {decode,regions}=require('../lib/paddle.cjs');
 const {counts}=require('../lib/count.cjs');
 const {monthOf,days,offline}=require('../lib/holidays.cjs');
-const VoiceGate=require('../ui/speech.js');
+const {VoiceGate,callRequest}=require('../ui/speech.js');
 const point={x:.5,y:.4,label:'문서함',confidence:.98};
 function screen(id='desk'){
   const f={id,width:512,height:320,pixels:Buffer.alloc(512*320*4)};
@@ -34,8 +34,23 @@ test('Korean steps are revalidated, with no repeated or sensitive targets',()=>{
   assert.equal(requests('설정 → 도움말','act','codex').length,1);
   for(const t of ['설정 → 결제','설정 → 설정','문서함 열고 멈춰','가나;다라;마바;사아;자차;카타'])assert.throws(()=>requests(t,'act','local'));
 });
+test('a device nickname is optional, matches only at the start and never grants approval',()=>{
+  assert.equal(callRequest('보리야, 문서함 찾아줘','보리'),'문서함 찾아줘');
+  assert.equal(callRequest('하 늘 아 설정 버튼 찾아줘','하늘'),'설정 버튼 찾아줘');
+  assert.equal(callRequest('Dori! 검색 열고 도움말 찾아줘','dori'),'검색 열고 도움말 찾아줘');
+  assert.equal(callRequest('내 도우미, 취소해','내 도우미'),'취소해');
+  assert.equal(callRequest('보리야','보리'),'');
+  for(const text of ['보리차 찾아줘','이름은 보리야','보리 찾아줘','일모아야 멈춰','코리아시바유즈야 멈춰'])
+    assert.equal(callRequest(text,'보리'),null,text);
+  assert.equal(callRequest('보리야 멈춰',''),null);
+  assert.equal(callRequest('보리야 멈춰','.*'),null);
+  assert.equal(fixed('일모아야 멈춰'),null);
+  assert.equal(fixed(callRequest('보리야, 지금 멈춰 줘','보리')),'stop');
+  assert.equal(fixed(callRequest('보리야, 승인','보리')),null);
+  assert.equal(intent(callRequest('하늘아, 삭제 버튼 눌러줘','하늘')).risky,true);
+});
 test('stop words are whole requests only',()=>{
-  for(const text of ['멈춰!','지금 멈춰 주세요','그만해 줘','일모아야 취소해','중단','STOP'])assert.equal(fixed(text),'stop',text);
+  for(const text of ['멈춰!','지금 멈춰 주세요','그만해 줘','취소해','중단','STOP'])assert.equal(fixed(text),'stop',text);
   assert.equal(fixed('중단 버튼을 찾아줘'),null);
   assert.equal(fixed('처음부터 다시'),'reset');
   assert.equal(fixed('화살표 지워 줘'),'clear');

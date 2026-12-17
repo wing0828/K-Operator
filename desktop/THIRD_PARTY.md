@@ -1,19 +1,17 @@
-# 외부 프로젝트와 변경 내역
+# 외부 소프트웨어 고지
 
-일모아 0.2에 사용한 소스의 기준 버전과 변경 범위입니다. 일모아 자체 제작 부분에는 [비상업적 이용허락](../LICENSE)이 적용됩니다. 아래 외부 코드, 모델과 의존성은 원 권리자의 이용 조건을 따릅니다. 일모아의 이용 조건으로 외부 자료에 대한 기존 권한을 변경하지 않습니다.
+코리아시바유즈의 자체 제작 부분에는 [비상업적 이용허락](../LICENSE)이 적용됩니다. 외부 코드, 모델과 의존성에는 각 권리자의 이용 조건이 적용됩니다.
 
-## 화면과 음성
+## 저작권과 라이선스
 
-| 프로젝트와 기준 버전 | 참고한 부분 | 일모아에서 적용한 방식 |
-| --- | --- | --- |
-| [Freefall · 8fc22dd](https://github.com/walidboulanouar/freefall/tree/8fc22dd0255aebf05d1aa777dd2920ebdcdd472a) · [MIT](third-party/freefall.LICENSE) | [FrameGate.swift](https://github.com/walidboulanouar/freefall/blob/8fc22dd0255aebf05d1aa777dd2920ebdcdd472a/app/Sources/FreefallClient/FrameGate.swift), 에이전트 연결 | [화면 대조](lib/perception.cjs)에 256×160 밝기 격자 계산을 이식했습니다. 바뀐 셀의 수와 목표 주변 원본 픽셀도 확인합니다. [MCP](tools/mcp.cjs)는 텍스트 초안 한 방향으로 제한했습니다. |
-| [Opensky · 8ffbe2c](https://github.com/saadkamal/opensky/tree/8ffbe2c883efc585fba64ecfbaec617b4bfb1991) · [MIT](third-party/opensky.LICENSE) | [pointing.js](https://github.com/saadkamal/opensky/blob/8ffbe2c883efc585fba64ecfbaec617b4bfb1991/app/pointing.js), label-worker, codex, local-services, controls/guard, gnome-portal | [한글 표적 대조](lib/perception.cjs), [로컬 OCR](lib/ocr.cjs), [Codex](lib/codex.cjs), [Ollama](lib/ollama.cjs)의 기반입니다. [GNOME 도우미](lib/gnome.py)를 수정해 키보드와 권한 저장을 제외하고 화면 한 곳과 승인된 포인터 동작에 한정했습니다. |
-| [Altitude · 2bc7d2f](https://github.com/carbongotfound/altitude/tree/2bc7d2fad6f7316f2bdc336d62c91a6e3daef21b) · [Apache 2.0](third-party/altitude.LICENSE) | [Annotations.swift](https://github.com/carbongotfound/altitude/blob/2bc7d2fad6f7316f2bdc336d62c91a6e3daef21b/Sources/AltitudeApp/Annotations.swift)의 HandArrow | Swift의 곡선 화살표를 [SVG 경로](lib/perception.cjs)로 옮겼습니다. [투명 표시 창](ui/overlay.html)은 마우스 입력을 통과시키며 글자 폭에 맞춘 타원을 표시합니다. |
-| [localdive · ae156ea](https://github.com/EschatiaLabs/localdive/tree/ae156ea9612c0efcd75b71d9ae5d517376353b57) · [Apache 2.0](third-party/localdive.LICENSE) | [voice/commands.py](https://github.com/EschatiaLabs/localdive/blob/ae156ea9612c0efcd75b71d9ae5d517376353b57/src/localdive/voice/commands.py), voice/stt, mcp_server | [중단·지우기·초기화](lib/language.cjs)를 한국어 문장 전체로 판별하도록 확장했습니다. [오프라인 음성 인식](lib/voice.cjs)은 한국어로 지정한 Whisper를 별도 프로세스에서 사용합니다. |
-| [Opendive · bfcff28](https://github.com/BOT-HARI-01/opendive/tree/bfcff28a372b513e18272d22c9aef7701f2fdd55) · [MIT](third-party/opendive.LICENSE) | [voice/recorder.ts](https://github.com/BOT-HARI-01/opendive/blob/bfcff28a372b513e18272d22c9aef7701f2fdd55/src/voice/recorder.ts), core/workflows, core/frameDiff, platform/portal | [30ms 단위 음성 감지](ui/speech.js)를 Web Audio에 맞춰 변경했습니다. [여러 단계 처리](lib/language.cjs)는 저장하지 않고 단계마다 새로 대조합니다. 화면 차이 검출은 비교 시험에 사용했습니다. |
-| [K-Skill · 8012c07](https://github.com/NomaDamas/k-skill/tree/8012c07d45412436a096b3a0a8130a73c1e223f8) · [MIT](third-party/k-skill.LICENSE) | [korean-character-count](https://github.com/NomaDamas/k-skill/blob/8012c07d45412436a096b3a0a8130a73c1e223f8/korean-character-count/scripts/korean_character_count.js), korean-holiday-calendar | [문자 수 계산](lib/count.cjs)에서 명령줄과 파일 접근을 제거했습니다. [공휴일 조회](lib/holidays.cjs)는 선택 연월만 사용하는 조회 인터페이스에 맞췄습니다. |
+- [Freefall · 8fc22dd](https://github.com/walidboulanouar/freefall/tree/8fc22dd0255aebf05d1aa777dd2920ebdcdd472a) · [MIT](third-party/freefall.LICENSE)
+- [Opensky · 8ffbe2c](https://github.com/saadkamal/opensky/tree/8ffbe2c883efc585fba64ecfbaec617b4bfb1991) · [MIT](third-party/opensky.LICENSE)
+- [Altitude · 2bc7d2f](https://github.com/carbongotfound/altitude/tree/2bc7d2fad6f7316f2bdc336d62c91a6e3daef21b) · [Apache 2.0](third-party/altitude.LICENSE)
+- [localdive · ae156ea](https://github.com/EschatiaLabs/localdive/tree/ae156ea9612c0efcd75b71d9ae5d517376353b57) · [Apache 2.0](third-party/localdive.LICENSE)
+- [Opendive · bfcff28](https://github.com/BOT-HARI-01/opendive/tree/bfcff28a372b513e18272d22c9aef7701f2fdd55) · [MIT](third-party/opendive.LICENSE)
+- [K-Skill · 8012c07](https://github.com/NomaDamas/k-skill/tree/8012c07d45412436a096b3a0a8130a73c1e223f8) · [MIT](third-party/k-skill.LICENSE)
 
-원 저작권 고지와 라이선스 전문은 [third-party](third-party)에 있습니다. 위 프로젝트의 전체 앱, 빌드 결과물, 계정 정보는 포함하지 않습니다. 각 프로젝트의 공식 제품 또는 제휴 서비스가 아닙니다.
+원 저작권 고지와 라이선스 전문은 [third-party](third-party)에 있습니다. 변경한 코드는 해당 파일에 표시했습니다.
 
 ## 외부 실행 구성 요소
 

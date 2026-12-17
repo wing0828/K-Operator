@@ -4,7 +4,7 @@
 const {clean}=require('./perception.cjs');
 const stop=new Set('멈춰|멈춰요|멈춰줘|멈춰주세요|그만|그만해|그만해줘|취소|취소해|취소해줘|잠깐|잠깐만|기다려|정지|중지|중단|스톱|stop|cancel|정지해|정지해줘|하지마|중단해줘'.split('|'));
 function fixed(text){
-  const t=clean(text).replace(/^(?:일모아야|일모아|제발|지금|바로)/u,'');
+  const t=clean(text).replace(/^(?:제발|지금|바로)/u,'');
   if(stop.has(t))return 'stop';
   if(/^(?:클리어|화면정리해|화면지워|그림지워|표시지워|화살표지워)(?:줘|주세요)?$/.test(t))return 'clear';
   if(/^(?:처음부터|처음부터다시|처음부터다시시작해|새대화|새로운대화)$/.test(t))return 'reset';
